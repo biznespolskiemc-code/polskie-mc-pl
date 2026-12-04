@@ -154,22 +154,45 @@
 
 <body>
 
-<!-- NAWIGACJA GÓRNA (desktop) -->
-<nav class="navbar">
+<!-- NAWIGACJA GÓRNA — PC -->
+<nav class="navbar" aria-label="Nawigacja główna">
     <div class="nav-container">
-
-        <a href="../index.html" class="logo">
-            <img src="../images/polskiemc.png" alt="POLSKIEMC.PL">
-        </a>
-
         <div class="menu" id="menu">
-            <a href="https://polskiemc.pl/">Strona główna</a>
+            <a href="https://polskiemc.pl/" class="active">Strona główna</a>
             <a href="https://polskiemc.pl/sklep/sklep">Sklep</a>
             <a href="https://polskiemc.pl/regulamin">Regulamin</a>
             <a href="https://polskiemc.pl/rekrutacja">Rekrutacja</a>
-            <a href="https://polskiemc.pl/tworca">Zostań twórcą</a>
+            <a href="https://polskiemc.pl/tworca">Twórca</a>
         </div>
 
+        <a href="https://polskiemc.pl/" class="logo" aria-label="POLSKIEMC.PL — strona główna">
+            <img src="images/polskiemc.png" alt="POLSKIEMC.PL">
+        </a>
+
+<div class="nav-right">
+
+    <a href="https://polskiemc.pl/tierlista/tierlista"
+       class="nav-ip nav-tierlist">
+        TIERLISTA
+    </a>
+
+    <a href="https://mapa.polskiemc.pl"
+       target="_blank" rel="noopener noreferrer"
+       class="nav-social nav-map"
+       title="Mapa Earth"
+       aria-label="Mapa Earth">
+        <img src="images/mapa.webp" alt="earth">
+    </a>
+
+    <a href="https://dc.gg/polskiemc"
+       target="_blank" rel="noopener noreferrer"
+       class="nav-discord"
+       title="Discord"
+       aria-label="Discord POLSKIEMC.PL">
+        <img src="images/dc2.png" alt="Discord">
+    </a>
+
+</div>
     </div>
 </nav>
 
