@@ -224,8 +224,8 @@ button { font-family: inherit; }
     transform: translateY(-2px);
 }
 .nav-discord img {
-    width: 23px;
-    height: 23px;
+    width: 33px;
+    height: 33px;
     object-fit: contain;
 }
 
