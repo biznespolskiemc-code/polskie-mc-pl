@@ -126,106 +126,127 @@ button { font-family: inherit; }
     color: #ffffff;
 }
 
-/* PRAWA STRONA */
+/* =====================================================
+   PRAWA STRONA NAVBAR — TIERLISTA + SOCIAL MEDIA
+===================================================== */
 .nav-right {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 8px;
     height: 100%;
     margin-left: auto;
 }
 
-/* STATUS ONLINE */
-.nav-online {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 35px;
-    padding: 0 13px;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 11px;
-    background: #111111;
-    color: #d8f8e6;
-    font-size: 11px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-.nav-online .status-dot {
-    width: 8px;
-    height: 8px;
-    background: #55c987;
-    box-shadow: 0 0 8px rgba(85,201,135,.4);
-}
-#navPlayersValue {
-    color: #ffffff;
-}
-
-/* IKONA SKLEPU */
-.nav-lock {
-    width: 37px;
+/* TIERLISTA */
+.nav-ip,
+.nav-tierlist {
     height: 37px;
+    padding: 0 15px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 11px;
-    background: #111111;
-    color: #ffffff;
-    transition: .25s ease;
-}
-.nav-lock:hover {
-    background: var(--nav-red);
-    border-color: var(--nav-red);
-    transform: translateY(-2px);
-}
-
-/* PRZYCISK IP */
-.nav-ip {
-    height: 37px;
-    padding: 0 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
     border: 1px solid var(--nav-red);
     border-radius: 10px;
     background: var(--nav-red);
     color: #ffffff;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
-    cursor: pointer;
+    letter-spacing: .4px;
     white-space: nowrap;
     transition: .25s ease;
 }
-.nav-ip:hover {
+
+.nav-ip:hover,
+.nav-tierlist:hover {
     background: var(--red-light);
     border-color: var(--red-light);
     transform: translateY(-2px);
 }
-.nav-ip svg {
-    flex-shrink: 0;
+
+/* WSPÓLNY WYGLĄD PRZYCISKÓW Z IKONAMI */
+.nav-social,
+.nav-discord {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+    overflow: hidden;
+    transition: .25s ease;
+}
+
+.nav-social:hover,
+.nav-discord:hover {
+    transform: translateY(-2px);
+}
+
+.nav-social img,
+.nav-discord img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 4px;
+    object-fit: contain;
+}
+
+/* MAPA EARTH */
+.nav-map {
+    background: #10a878;
+}
+
+.nav-map:hover {
+    background: #0c885f;
+}
+
+/* EARTH SMP — styl gotowy dla przycisku Earth */
+.nav-earth {
+    background: #397c43;
+}
+
+.nav-earth:hover {
+    background: #286535;
+}
+
+/* YOUTUBE */
+.nav-youtube {
+    background: #e62117;
+}
+
+.nav-youtube:hover {
+    background: #bd1710;
+}
+
+/* TIKTOK */
+.nav-tiktok {
+    background: #171717;
+    border-color: rgba(255,255,255,.15);
+}
+
+.nav-tiktok:hover {
+    background: #292929;
+    border-color: rgba(255,255,255,.25);
 }
 
 /* DISCORD */
 .nav-discord {
-    width: 37px;
-    height: 37px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 11px;
     background: #5865f2;
-    transition: .25s ease;
 }
+
 .nav-discord:hover {
     background: #4752d4;
-    transform: translateY(-2px);
 }
+
 .nav-discord img {
     width: 33px;
     height: 33px;
+    padding: 0;
     object-fit: contain;
 }
 
@@ -586,9 +607,16 @@ footer p { color: #666; font-size: 13px; }
     .nav-container { width: calc(100% - 32px); padding: 0 13px; }
     .menu { gap: 13px; }
     .menu a { font-size: 10px; }
-    .nav-right { gap: 7px; }
-    .nav-online { padding: 0 8px; font-size: 10px; }
-    .nav-ip { padding: 0 10px; font-size: 10px; }
+    .nav-right { gap: 5px; }
+    .nav-social,
+    .nav-discord {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+    }
+    .nav-social img { padding: 3px; }
+    .nav-discord img { width: 29px; height: 29px; padding: 0; }
+    .nav-tierlist { height: 32px; padding: 0 9px; font-size: 9px; }
     .logo img { width: 42px; height: 42px; }
 }
 
