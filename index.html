@@ -545,16 +545,9 @@ footer p { color: #666; font-size: 13px; }
 <body>
 
 <!-- NAWIGACJA GÓRNA (desktop) -->
+
 <nav class="navbar">
     <div class="nav-container">
-
-        <a href="index.html" class="logo">
-            <img src="images/polskiemc.png" alt="POLSKIEMC.PL">
-        </a>
-
-        <div class="hamburger" id="hamburger" aria-label="Otwórz menu" role="button" tabindex="0">
-            <span></span><span></span><span></span>
-        </div>
 
         <div class="menu" id="menu">
             <a href="https://polskiemc.pl/" class="active">Strona główna</a>
@@ -564,7 +557,53 @@ footer p { color: #666; font-size: 13px; }
             <a href="https://polskiemc.pl/tworca">Zostań twórcą</a>
         </div>
 
+        <a href="https://polskiemc.pl/" class="logo">
+            <img src="images/polskiemc.png" alt="POLSKIEMC.PL">
+        </a>
+
+        <div class="nav-right">
+
+            <div class="nav-online">
+                <span id="navStatusDot" class="status-dot"></span>
+                <span id="navPlayersValue">ONLINE</span>
+            </div>
+
+            <a href="https://polskiemc.pl/sklep/sklep" class="nav-lock" title="Sklep">
+                <svg width="19" height="19" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="4" y="10" width="16" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                </svg>
+            </a>
+
+            <button class="nav-ip" onclick="copyServerIP()">
+                polskiemc.pl
+                <svg width="16" height="16" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+            </button>
+
+            <a href="https://dc.gg/polskiemc"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="nav-discord"
+               title="Discord">
+                <img src="images/dc.png"
+                     alt="Discord"
+                     style="width:23px;height:23px;object-fit:contain;">
+            </a>
+
+        </div>
+
     </div>
+</nav>
+
 </nav>
 
 
