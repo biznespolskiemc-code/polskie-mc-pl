@@ -66,24 +66,27 @@ button { font-family: inherit; }
 }
 
 /* LOGO — ŚRODEK */
+/* LOGO — PRZED MENU */
 .logo {
-    position: absolute;
-    left: 50%;
-    top: 50%;
+    position: relative;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    transform: translate(-50%, -50%);
+    margin-right: 28px;
     z-index: 2;
-    transition: .25s ease;
+    transition: transform .25s ease;
 }
+
 .logo img {
+    display: block;
     width: 46px;
     height: 46px;
     object-fit: contain;
 }
+
 .logo:hover {
-    transform: translate(-50%, -50%) scale(1.06);
+    transform: scale(1.06);
 }
 
 /* MENU */
@@ -817,31 +820,4 @@ footer p { color: #666; font-size: 13px; }
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
-}
-
-/* LOGO — IDEALNIE NA ŚRODKU NAVBARA */
-.nav-container {
-    position: relative;
-}
-
-.logo {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: translate(-50%, -50%);
-    z-index: 10;
-    transition: transform .25s ease;
-}
-
-.logo img {
-    width: 46px;
-    height: 46px;
-    object-fit: contain;
-}
-
-.logo:hover {
-    transform: translate(-50%, -50%) scale(1.06);
 }
