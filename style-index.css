@@ -295,7 +295,7 @@ button { font-family: inherit; }
         linear-gradient(90deg, #050505 0%, rgba(5,5,5,0.96) 25%, rgba(5,5,5,0.78) 45%, rgba(5,5,5,0.42) 70%, rgba(5,5,5,0.18) 100%),
         radial-gradient(circle at 80% 45%, rgba(239,82,124,0.17), transparent 35%),
         radial-gradient(circle at 15% 80%, rgba(238,34,71,0.06), transparent 30%),
-        url("images/glowna.png") right center / cover no-repeat;
+        url("images/glowna2.png") right center / cover no-repeat;
     background-color: #050505;
 }
 
