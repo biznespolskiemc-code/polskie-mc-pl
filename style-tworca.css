@@ -445,7 +445,7 @@ body {
 
 /* MACE PVP — FIOLETOWY */
 .creator-perk-mace {
-    --mode-color: #a855f7;
+    --mode-color: #03fc52;
     --mode-bg: rgba(168, 85, 247, .10);
     --mode-border: rgba(168, 85, 247, .25);
 }
@@ -453,8 +453,8 @@ body {
 /* EARTH SMP — #3D4D52 */
 .creator-perk-earth {
     --mode-color: #3d4d52;
-    --mode-bg: rgba(61, 77, 82, .18);
-    --mode-border: rgba(61, 77, 82, .45);
+    --mode-bg: rgba(29, 207, 85, .18);
+    --mode-border: rgba(0, 168, 53, .45);
 }
 
 .creator-perk-header {
