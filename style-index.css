@@ -818,3 +818,30 @@ footer p { color: #666; font-size: 13px; }
         transition-duration: .01ms !important;
     }
 }
+
+/* LOGO — IDEALNIE NA ŚRODKU NAVBARA */
+.nav-container {
+    position: relative;
+}
+
+.logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    transition: transform .25s ease;
+}
+
+.logo img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+}
+
+.logo:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+}
