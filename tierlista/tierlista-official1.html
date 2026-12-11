@@ -172,12 +172,7 @@
             <a href="https://polskiemc.pl/" class="nav-ip nav-tierlist">GŁÓWNA</a>
             <a href="#" class="nav-login">ZALOGUJ SIĘ</a>
 
-            <a href="https://mapa.polskiemc.pl" target="_blank" rel="noopener noreferrer"
-               class="nav-social nav-map" title="Mapa Earth" aria-label="Mapa Earth">
-                <img src="../images/mapa.webp" alt="earth">
-            </a>
-
-            <a href="https://dc.gg/polskiemc" target="_blank" rel="noopener noreferrer"
+            <a href="https://dc.gg/pl-tier" target="_blank" rel="noopener noreferrer"
                class="nav-discord" title="Discord" aria-label="Discord POLSKIEMC.PL">
                 <img src="../images/dc2.png" alt="Discord">
             </a>
@@ -212,7 +207,7 @@
 
         <div class="tier-panel-header">
             <div>
-                <h2 id="rankingTitle">GŁÓWNE</h2>
+                <h2 id="rankingTitle">OGÓLNE</h2>
                 <p id="rankingDescription">Łączna liczba punktów ze wszystkich trybów.</p>
             </div>
         </div>
@@ -226,7 +221,7 @@
             </div>
 
             <div class="category-buttons" id="categoryButtons">
-                <button type="button" class="category-btn active" aria-pressed="true" data-category="main" style="--c:#fbbf24"><svg class="category-svg" data-icon="main" viewBox="0 0 16 16" aria-hidden="true"></svg><span>GŁÓWNE</span></button>
+                <button type="button" class="category-btn active" aria-pressed="true" data-category="main" style="--c:#fbbf24"><svg class="category-svg" data-icon="main" viewBox="0 0 16 16" aria-hidden="true"></svg><span>OGÓLNE</span></button>
                 <button type="button" class="category-btn" aria-pressed="false" data-category="mace" style="--c:#fb923c"><svg class="category-svg" data-icon="mace" viewBox="0 0 16 16" aria-hidden="true"></svg><span>Mace</span></button>
                 <button type="button" class="category-btn" aria-pressed="false" data-category="breach-swap" style="--c:#38bdf8"><svg class="category-svg" data-icon="breach-swap" viewBox="0 0 16 16" aria-hidden="true"></svg><span>Breach Swap</span></button>
                 <button type="button" class="category-btn" aria-pressed="false" data-category="rocket-mace" style="--c:#f87171"><svg class="category-svg" data-icon="rocket-mace" viewBox="0 0 16 16" aria-hidden="true"></svg><span>Rocket Mace</span></button>
@@ -584,7 +579,7 @@ function selectCategory(categoryId) {
     });
 
     if (categoryId === "main") {
-        rankingTitle.textContent = "GŁÓWNE";
+        rankingTitle.textContent = "OGÓLNE";
         rankingDescription.textContent = "Łączna liczba punktów ze wszystkich trybów.";
         tierColumnHeading.textContent = "AKTYWNE TRYBY";
     } else {
