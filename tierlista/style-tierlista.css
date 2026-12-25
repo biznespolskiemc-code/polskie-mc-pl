@@ -959,3 +959,169 @@ body.auth-open > #topBtn {
     .auth-submit, .auth-back { transition: none !important; }
     .auth-submit.is-loading .auth-submit-label::after { animation-duration: 1.5s; }
 }
+
+/* =====================================================
+   MENU KONTA — małe menu przy główce gracza
+===================================================== */
+.account-menu[hidden],
+.account-menu-settings[hidden] {
+    display: none !important;
+}
+
+.account-menu {
+    position: fixed;
+    z-index: 2147483646;
+    width: 224px;
+    max-width: calc(100vw - 24px);
+    padding: 8px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 17px;
+    background: linear-gradient(155deg, rgba(28,28,32,.98), rgba(12,12,15,.98));
+    box-shadow: 0 18px 55px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    color: #fff;
+    opacity: 0;
+    transform: translateY(-5px) scale(.98);
+    transform-origin: top right;
+    transition: opacity .16s ease, transform .16s ease;
+}
+
+.account-menu.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.account-menu-user {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 11px 12px;
+}
+
+.account-menu-eyebrow {
+    color: #85858d;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.15px;
+}
+
+.account-menu-user strong {
+    overflow: hidden;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+}
+
+.account-menu-divider {
+    height: 1px;
+    margin: 5px 7px;
+    background: rgba(255,255,255,.075);
+}
+
+.account-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #dedee2;
+    font: 700 10px/1 'Montserrat', sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease;
+}
+
+.account-menu-item:hover,
+.account-menu-item:focus-visible {
+    outline: none;
+    background: rgba(255,255,255,.07);
+    color: #fff;
+}
+
+.account-menu-item > svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.account-menu-item .account-menu-chevron {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    color: #777780;
+}
+
+.account-menu-item.account-menu-logout {
+    color: #ff8298;
+}
+
+.account-menu-item.account-menu-logout:hover,
+.account-menu-item.account-menu-logout:focus-visible {
+    background: rgba(214,24,65,.12);
+    color: #ff9aab;
+}
+
+.account-menu-item:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.account-menu-settings-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 3px 8px;
+    border-bottom: 1px solid rgba(255,255,255,.075);
+}
+
+.account-menu-settings-heading > button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 9px;
+    background: rgba(255,255,255,.055);
+    color: #ddd;
+    cursor: pointer;
+}
+
+.account-menu-settings-heading > button:hover { background: rgba(255,255,255,.1); color: #fff; }
+.account-menu-settings-heading svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.account-menu-settings-heading strong { color: #fff; font-size: 10px; font-weight: 800; }
+
+.account-settings-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px 3px 0;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px;
+    background: rgba(255,255,255,.025);
+}
+
+.account-settings-row span { color: #85858d; font-size: 8px; font-weight: 700; }
+.account-settings-row strong { color: #fff; font-size: 11px; font-weight: 800; }
+.account-settings-note { margin: 10px 4px 4px; color: #777780; font-size: 8px; line-height: 1.65; }
+
+.auth-session-panel .auth-continue {
+    margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .account-menu { transition: none !important; }
+}
+
