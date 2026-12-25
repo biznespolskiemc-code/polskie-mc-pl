@@ -177,9 +177,11 @@
         <div class="auth-session-panel" id="authSessionPanel" hidden>
             <div class="auth-session-icon" aria-hidden="true">✓</div>
             <h2>Jesteś zalogowany</h2>
-            <p>Aktywna sesja dla gracza <strong id="authSessionPlayer">—</strong>.</p>
-            <p class="auth-session-note">Na tym urządzeniu nie musisz wpisywać PIN-u przy każdym wejściu.</p>
-            <button type="button" class="auth-submit auth-logout" id="authLogoutButton">WYLOGUJ SIĘ</button>
+            <p>Zalogowano jako <strong id="authSessionPlayer">—</strong>.</p>
+            <button type="button" class="auth-submit auth-continue" id="authContinueButton">
+                <span>KONTYNUUJ</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
         </div>
 
         <form class="auth-form" id="pinLoginForm" autocomplete="on">
@@ -205,6 +207,39 @@
         <p class="auth-footnote">Po zalogowaniu sesja zostanie zapamiętana na tym urządzeniu. PIN nie jest zapisywany w przeglądarce.</p>
     </section>
 </main>
+
+<!-- MENU KONTA — pozycjonowane przy główce gracza lub zakładce Konto na telefonie -->
+<div class="account-menu" id="accountMenu" role="menu" aria-label="Menu konta" aria-hidden="true" hidden>
+    <div class="account-menu-main" id="accountMenuMain">
+        <div class="account-menu-user">
+            <span class="account-menu-eyebrow">ZALOGOWANO JAKO</span>
+            <strong id="accountMenuPlayer">—</strong>
+        </div>
+        <button type="button" class="account-menu-item" id="accountSettingsButton" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg>
+            <span>Ustawienia</span>
+            <svg class="account-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div class="account-menu-divider"></div>
+        <button type="button" class="account-menu-item account-menu-logout" id="accountLogoutButton" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+            <span>Wyloguj się</span>
+        </button>
+    </div>
+    <div class="account-menu-settings" id="accountMenuSettings" hidden>
+        <div class="account-menu-settings-heading">
+            <button type="button" id="accountSettingsBack" aria-label="Wróć do menu konta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg>
+            </button>
+            <strong>Ustawienia konta</strong>
+        </div>
+        <div class="account-settings-row">
+            <span>Nick Minecraft</span>
+            <strong id="accountSettingsPlayer">—</strong>
+        </div>
+        <p class="account-settings-note">Dodatkowe ustawienia konta będą dostępne tutaj w kolejnej aktualizacji.</p>
+    </div>
+</div>
 
 
 <!-- NAWIGACJA GÓRNA — PC -->
@@ -956,13 +991,12 @@ renderRanking();
 
 <script>
 /* =====================================================
-   POLSKIEMC.PL — LOGOWANIE PIN + SESJA
-   Wymaga API po stronie serwera. Przeglądarka nie weryfikuje PIN-u lokalnie.
+   POLSKIEMC.PL — LOGOWANIE PIN + SESJA + MENU KONTA
+   Weryfikacja PIN-u odbywa się wyłącznie po stronie API.
 ===================================================== */
 (() => {
     "use strict";
 
-    // Cloudflare Worker: endpointy są na osobnej subdomenie auth.polskiemc.pl.
     const API_BASE = "https://auth.polskiemc.pl";
     const API = {
         session: `${API_BASE}/auth/session`,
@@ -980,14 +1014,24 @@ renderRanking();
     const message = document.getElementById("authMessage");
     const sessionPanel = document.getElementById("authSessionPanel");
     const sessionPlayer = document.getElementById("authSessionPlayer");
-    const logoutButton = document.getElementById("authLogoutButton");
+    const continueButton = document.getElementById("authContinueButton");
 
-    if (!screen || !openButton || !form || !pinInput) return;
+    const accountMenu = document.getElementById("accountMenu");
+    const accountMenuMain = document.getElementById("accountMenuMain");
+    const accountMenuSettings = document.getElementById("accountMenuSettings");
+    const accountMenuPlayer = document.getElementById("accountMenuPlayer");
+    const accountSettingsPlayer = document.getElementById("accountSettingsPlayer");
+    const accountSettingsButton = document.getElementById("accountSettingsButton");
+    const accountSettingsBack = document.getElementById("accountSettingsBack");
+    const logoutButton = document.getElementById("accountLogoutButton");
+
+    if (!screen || !openButton || !form || !pinInput || !accountMenu || !logoutButton) return;
 
     let session = null;
     let sessionChecked = false;
     let submitting = false;
     let previousFocus = null;
+    let menuTrigger = null;
 
     function setMessage(text, kind = "") {
         message.textContent = text;
@@ -998,25 +1042,41 @@ renderRanking();
         submitting = busy;
         submitButton.disabled = busy;
         logoutButton.disabled = busy;
+        if (continueButton) continueButton.disabled = busy;
         submitButton.classList.toggle("is-loading", busy);
         submitButton.querySelector(".auth-submit-label").textContent = busy ? "SPRAWDZANIE..." : "ZALOGUJ SIĘ";
     }
 
+    function isLoggedIn() {
+        return Boolean(session && session.authenticated === true && session.player && typeof session.player.name === "string" && session.player.name.length > 0);
+    }
+
+    function setTriggerAccessibility(trigger, loggedIn) {
+        if (!trigger) return;
+        trigger.setAttribute("aria-label", loggedIn
+            ? "Zalogowano jako " + session.player.name + ". Otwórz menu konta."
+            : "Zaloguj się");
+        trigger.setAttribute("aria-haspopup", loggedIn ? "menu" : "dialog");
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-controls", loggedIn ? "accountMenu" : "authScreen");
+    }
+
     function renderSession() {
-        const loggedIn = Boolean(session && session.authenticated === true && session.player && typeof session.player.name === "string" && session.player.name.length > 0);
+        const loggedIn = isLoggedIn();
         sessionPanel.hidden = !loggedIn;
         form.hidden = loggedIn;
         document.querySelector(".auth-divider").hidden = loggedIn;
         document.querySelector(".auth-alternative").hidden = loggedIn;
         sessionPlayer.textContent = loggedIn ? session.player.name : "—";
+        accountMenuPlayer.textContent = loggedIn ? session.player.name : "—";
+        accountSettingsPlayer.textContent = loggedIn ? session.player.name : "—";
 
         openButton.classList.toggle("nav-login--logged-in", loggedIn);
         if (loggedIn) {
             const playerName = session.player.name;
             const existingAvatar = openButton.querySelector(".nav-login-avatar");
 
-            // Po zalogowaniu zamiast szarego napisu pokazujemy główkę gracza.
-            // Jeśli nie uda się pobrać skina gracza, używamy główki Steve'a.
+            // Główka Minecraft gracza; przy problemie z pobraniem skina użyj Steve'a.
             if (!existingAvatar || existingAvatar.dataset.playerName !== playerName) {
                 const avatar = document.createElement("img");
                 avatar.className = "nav-login-avatar";
@@ -1032,8 +1092,6 @@ renderRanking();
                         avatar.dataset.fallbackApplied = "true";
                         avatar.src = "https://mc-heads.net/avatar/Steve/64";
                     } else {
-                        // Gdy zewnętrzny serwis jest całkowicie niedostępny,
-                        // pozostawiamy stylowany przycisk zamiast pętli błędów.
                         avatar.remove();
                     }
                 });
@@ -1041,23 +1099,19 @@ renderRanking();
             }
             openButton.title = "Konto: " + playerName;
         } else {
+            closeAccountMenu();
             openButton.textContent = "ZALOGUJ SIĘ";
             openButton.removeAttribute("title");
         }
-        openButton.setAttribute("aria-label", loggedIn
-            ? "Zalogowano jako " + session.player.name + ". Otwórz konto."
-            : "Zaloguj się");
-        if (mobileAuthButton) {
-            mobileAuthButton.setAttribute("aria-label", loggedIn
-                ? "Zalogowano jako " + session.player.name + ". Otwórz konto."
-                : "Zaloguj się");
-        }
+
+        setTriggerAccessibility(openButton, loggedIn);
+        setTriggerAccessibility(mobileAuthButton, loggedIn);
     }
 
     async function requestJson(url, options = {}) {
         const response = await fetch(url, {
             method: options.method || "GET",
-            credentials: "include", // wymagane dla ciasteczka HttpOnly z auth.polskiemc.pl
+            credentials: "include",
             cache: "no-store",
             redirect: "error",
             headers: {
@@ -1089,14 +1143,69 @@ renderRanking();
         return session;
     }
 
+    function closeAccountMenu(returnFocus = false) {
+        if (accountMenu.hidden) return;
+        accountMenu.hidden = true;
+        accountMenu.setAttribute("aria-hidden", "true");
+        accountMenu.classList.remove("is-open");
+        accountMenuMain.hidden = false;
+        accountMenuSettings.hidden = true;
+        if (menuTrigger) menuTrigger.setAttribute("aria-expanded", "false");
+        const trigger = menuTrigger;
+        menuTrigger = null;
+        if (returnFocus && trigger && typeof trigger.focus === "function") trigger.focus();
+    }
+
+    function positionAccountMenu(trigger) {
+        const rect = trigger.getBoundingClientRect();
+        const margin = 10;
+        const menuWidth = accountMenu.offsetWidth;
+        const menuHeight = accountMenu.offsetHeight;
+        const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+        let top = rect.bottom + 9;
+        if (top + menuHeight > window.innerHeight - 10) top = rect.top - menuHeight - 9;
+        top = Math.max(10, Math.min(top, window.innerHeight - menuHeight - 10));
+        accountMenu.style.left = `${left}px`;
+        accountMenu.style.top = `${top}px`;
+    }
+
+    function openAccountMenu(trigger) {
+        if (!isLoggedIn()) return;
+        if (!accountMenu.hidden && menuTrigger === trigger) {
+            closeAccountMenu();
+            return;
+        }
+        closeAccountMenu();
+        menuTrigger = trigger;
+        accountMenuMain.hidden = false;
+        accountMenuSettings.hidden = true;
+        accountMenu.hidden = false;
+        accountMenu.setAttribute("aria-hidden", "false");
+        accountMenu.style.visibility = "hidden";
+        positionAccountMenu(trigger);
+        accountMenu.style.visibility = "visible";
+        accountMenu.classList.remove("is-open");
+        requestAnimationFrame(() => accountMenu.classList.add("is-open"));
+        trigger.setAttribute("aria-expanded", "true");
+    }
+
+    async function handleAccountTrigger(event) {
+        event.preventDefault();
+        const trigger = event.currentTarget;
+        if (!sessionChecked) await refreshSession();
+        if (isLoggedIn()) openAccountMenu(trigger);
+        else openScreen();
+    }
+
     function openScreen() {
+        closeAccountMenu();
         previousFocus = document.activeElement;
         screen.hidden = false;
         screen.setAttribute("aria-hidden", "false");
         document.body.classList.add("auth-open");
         setMessage("");
         refreshSession().finally(() => {
-            if (session) logoutButton.focus();
+            if (isLoggedIn()) continueButton.focus();
             else pinInput.focus();
         });
     }
@@ -1125,32 +1234,56 @@ renderRanking();
         }
     }
 
-    // Mobile glass navigation routes its Konto tab through this same button.
-    openButton.addEventListener("click", event => {
-        event.preventDefault();
-        openScreen();
-    });
-
-    if (mobileAuthButton) {
-        mobileAuthButton.addEventListener("click", event => {
-            event.preventDefault();
-            openScreen();
-        });
-    }
-
+    openButton.addEventListener("click", handleAccountTrigger);
+    if (mobileAuthButton) mobileAuthButton.addEventListener("click", handleAccountTrigger);
     backButton.addEventListener("click", closeScreen);
+    if (continueButton) continueButton.addEventListener("click", closeScreen);
 
     screen.addEventListener("click", event => {
         if (event.target === screen) closeScreen();
     });
 
+    accountSettingsButton.addEventListener("click", () => {
+        accountMenuMain.hidden = true;
+        accountMenuSettings.hidden = false;
+        accountMenu.style.visibility = "hidden";
+        positionAccountMenu(menuTrigger || openButton);
+        accountMenu.style.visibility = "visible";
+        accountSettingsBack.focus();
+    });
+
+    accountSettingsBack.addEventListener("click", () => {
+        accountMenuSettings.hidden = true;
+        accountMenuMain.hidden = false;
+        accountMenu.style.visibility = "hidden";
+        positionAccountMenu(menuTrigger || openButton);
+        accountMenu.style.visibility = "visible";
+        accountSettingsButton.focus();
+    });
+
+    document.addEventListener("pointerdown", event => {
+        if (accountMenu.hidden) return;
+        const clickedTrigger = event.target === openButton || openButton.contains(event.target) || (mobileAuthButton && (event.target === mobileAuthButton || mobileAuthButton.contains(event.target)));
+        if (!accountMenu.contains(event.target) && !clickedTrigger) closeAccountMenu();
+    });
+
     document.addEventListener("keydown", event => {
-        if (screen.hidden) return;
-        if (event.key === "Escape") {
+        if (event.key !== "Escape") return;
+        if (!screen.hidden) {
             event.preventDefault();
             closeScreen();
+        } else if (!accountMenu.hidden) {
+            event.preventDefault();
+            closeAccountMenu(true);
         }
     });
+
+    window.addEventListener("resize", () => {
+        if (!accountMenu.hidden && menuTrigger) positionAccountMenu(menuTrigger);
+    });
+    window.addEventListener("scroll", () => {
+        if (!accountMenu.hidden) closeAccountMenu();
+    }, true);
 
     pinInput.addEventListener("input", () => {
         pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 8);
@@ -1172,14 +1305,12 @@ renderRanking();
         try {
             const result = await requestJson(API.verifyPin, { method: "POST", body: { pin } });
             if (!result || result.ok !== true) throw new Error("invalid_pin");
-
-            // Sesję potwierdza dopiero osobne zapytanie z ciasteczkiem HttpOnly.
             const verifiedSession = await refreshSession();
             if (!verifiedSession) throw new Error("session_not_created");
-
             pinInput.value = "";
-            setMessage("Logowanie zakończone.", "success");
+            setMessage("");
             renderSession();
+            continueButton.focus();
         } catch (error) {
             pinInput.value = "";
             if (error && error.status === 429) {
@@ -1213,10 +1344,15 @@ renderRanking();
             session = null;
             renderSession();
             setMessage("Wylogowano.", "success");
+            if (!screen.hidden) {
+                // Po wylogowaniu na ekranie konta wraca formularz PIN-u.
+                pinInput.focus();
+            }
         } catch (_) {
             setMessage("Nie udało się wylogować. Spróbuj ponownie.", "error");
         } finally {
             setBusy(false);
+            if (!isLoggedIn()) closeAccountMenu();
         }
     });
 
