@@ -42,7 +42,7 @@
         height: 72px; padding: var(--pad);
 
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
 
         border-radius: var(--r);
         overflow: hidden;
@@ -154,6 +154,59 @@
 
 <body>
 
+<!-- EKRAN LOGOWANIA — celowo poza nawigacją i układem strony -->
+<main class="auth-screen" id="authScreen" hidden aria-hidden="true">
+    <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
+        <button class="auth-back" id="authBackButton" type="button" aria-label="Wróć do tierlisty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6M9 12h11"/></svg>
+            <span>WRÓĆ DO TIERLISTY</span>
+        </button>
+
+        <a class="auth-logo" href="https://polskiemc.pl/tierlista/tierlista" aria-label="POLSKIEMC.PL Tierlista">
+            <img src="../images/pl-tier.png" alt="POLSKIEMC.PL Tierlista">
+        </a>
+
+        <div class="auth-shield" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.8-2.8 8-7 10-4.2-2-7-5.2-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+
+        <p class="auth-eyebrow">BEZPIECZNY DOSTĘP</p>
+        <h1 id="authTitle">Zaloguj się</h1>
+        <p class="auth-description" id="authDescription">Wygeneruj jednorazowy kod w grze komendą <code>/tiertest</code>, a następnie wpisz go poniżej.</p>
+
+        <div class="auth-session-panel" id="authSessionPanel" hidden>
+            <div class="auth-session-icon" aria-hidden="true">✓</div>
+            <h2>Jesteś zalogowany</h2>
+            <p>Aktywna sesja dla gracza <strong id="authSessionPlayer">—</strong>.</p>
+            <p class="auth-session-note">Na tym urządzeniu nie musisz wpisywać PIN-u przy każdym wejściu.</p>
+            <button type="button" class="auth-submit auth-logout" id="authLogoutButton">WYLOGUJ SIĘ</button>
+        </div>
+
+        <form class="auth-form" id="pinLoginForm" autocomplete="on">
+            <label for="pinInput">JEDNORAZOWY PIN Z GRY</label>
+            <div class="auth-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
+                <input id="pinInput" name="pin" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" minlength="8" maxlength="8" placeholder="••••••••" aria-describedby="pinHelp" required>
+            </div>
+            <p class="auth-help" id="pinHelp">Kod ma 8 cyfr i jest jednorazowy. Nie udostępniaj go innym osobom.</p>
+            <button class="auth-submit" id="pinSubmitButton" type="submit">
+                <span class="auth-submit-label">ZALOGUJ SIĘ</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+        </form>
+
+        <div class="auth-divider"><span>INNA METODA</span></div>
+        <button class="auth-alternative" type="button" disabled aria-disabled="true">
+            <span class="auth-alternative-main">Nick i hasło do NavAuth</span>
+            <span class="auth-coming-soon">WKRÓTCE</span>
+        </button>
+
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        <p class="auth-footnote">Po zalogowaniu sesja zostanie zapamiętana na tym urządzeniu. PIN nie jest zapisywany w przeglądarce.</p>
+    </section>
+</main>
+
+
 <!-- NAWIGACJA GÓRNA — PC -->
 <nav class="navbar" aria-label="Nawigacja główna">
     <div class="nav-container">
@@ -170,7 +223,7 @@
 
         <div class="nav-right">
             <a href="https://polskiemc.pl/" class="nav-ip nav-tierlist">GŁÓWNA</a>
-            <a href="#" class="nav-login">ZALOGUJ SIĘ</a>
+            <a href="#login" class="nav-login" id="authOpenButton" role="button" aria-haspopup="dialog" aria-controls="authScreen">ZALOGUJ SIĘ</a>
 
             <a href="https://dc.gg/pl-tier" target="_blank" rel="noopener noreferrer"
                class="nav-discord" title="Discord" aria-label="Discord POLSKIEMC.PL">
@@ -350,6 +403,11 @@
         <span class="glass-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg></span>
         <span class="glass-label">Rekrutacja</span>
     </a>
+
+    <button type="button" class="glass-item glass-auth-trigger" aria-label="Zaloguj się">
+        <span class="glass-icon"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg></span>
+        <span class="glass-label">Konto</span>
+    </button>
 
 </nav>
 
@@ -735,7 +793,8 @@ renderRanking();
     /* strona, na której jesteśmy */
     const clean = p => p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "") || "/";
     const here = clean(location.pathname);
-    let pageIndex = items.findIndex(a => clean(new URL(a.href, location.href).pathname) === here);
+    const isAuthTrigger = el => el.classList.contains("glass-auth-trigger");
+    let pageIndex = items.findIndex(a => !isAuthTrigger(a) && clean(new URL(a.href, location.href).pathname) === here);
     let active = -1;
 
     function measure() {
@@ -807,6 +866,10 @@ renderRanking();
         ind.style.opacity = "1";
         setActive(i);
         snapTo(i);
+        if (isAuthTrigger(items[i])) {
+            document.getElementById("authOpenButton")?.click();
+            return;
+        }
         if (i === pageIndex || navigating) return;
         navigating = true;
         setTimeout(() => location.assign(items[i].href), reduce ? 0 : 300);
@@ -887,6 +950,222 @@ renderRanking();
     window.addEventListener("resize", init);
     window.addEventListener("pageshow", e => { navigating = false; if (e.persisted) init(); });
     if ("ResizeObserver" in window) new ResizeObserver(init).observe(nav);
+})();
+</script>
+
+
+<script>
+/* =====================================================
+   POLSKIEMC.PL — LOGOWANIE PIN + SESJA
+   Wymaga API po stronie serwera. Przeglądarka nie weryfikuje PIN-u lokalnie.
+===================================================== */
+(() => {
+    "use strict";
+
+    const API = {
+        session: "/api/auth/session",
+        verifyPin: "/api/auth/pin/verify",
+        logout: "/api/auth/session/logout"
+    };
+
+    const screen = document.getElementById("authScreen");
+    const openButton = document.getElementById("authOpenButton");
+    const backButton = document.getElementById("authBackButton");
+    const form = document.getElementById("pinLoginForm");
+    const pinInput = document.getElementById("pinInput");
+    const submitButton = document.getElementById("pinSubmitButton");
+    const message = document.getElementById("authMessage");
+    const sessionPanel = document.getElementById("authSessionPanel");
+    const sessionPlayer = document.getElementById("authSessionPlayer");
+    const logoutButton = document.getElementById("authLogoutButton");
+
+    if (!screen || !openButton || !form || !pinInput) return;
+
+    let session = null;
+    let sessionChecked = false;
+    let submitting = false;
+    let previousFocus = null;
+
+    function setMessage(text, kind = "") {
+        message.textContent = text;
+        message.dataset.kind = kind;
+    }
+
+    function setBusy(busy) {
+        submitting = busy;
+        submitButton.disabled = busy;
+        logoutButton.disabled = busy;
+        submitButton.classList.toggle("is-loading", busy);
+        submitButton.querySelector(".auth-submit-label").textContent = busy ? "SPRAWDZANIE..." : "ZALOGUJ SIĘ";
+    }
+
+    function renderSession() {
+        const loggedIn = Boolean(session && session.authenticated === true && session.player && typeof session.player.name === "string" && session.player.name.length > 0);
+        sessionPanel.hidden = !loggedIn;
+        form.hidden = loggedIn;
+        document.querySelector(".auth-divider").hidden = loggedIn;
+        document.querySelector(".auth-alternative").hidden = loggedIn;
+        sessionPlayer.textContent = loggedIn ? session.player.name : "—";
+
+        if (loggedIn) {
+            openButton.textContent = "KONTO: " + session.player.name;
+            openButton.setAttribute("aria-label", "Zalogowano jako " + session.player.name + ". Otwórz konto.");
+        } else {
+            openButton.textContent = "ZALOGUJ SIĘ";
+            openButton.setAttribute("aria-label", "Zaloguj się");
+        }
+    }
+
+    async function requestJson(url, options = {}) {
+        const response = await fetch(url, {
+            method: options.method || "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            redirect: "error",
+            headers: {
+                "Accept": "application/json",
+                ...(options.body ? { "Content-Type": "application/json" } : {})
+            },
+            ...(options.body ? { body: JSON.stringify(options.body) } : {})
+        });
+
+        let data = {};
+        try { data = await response.json(); } catch (_) {}
+        if (!response.ok) {
+            const error = new Error("request_failed");
+            error.status = response.status;
+            throw error;
+        }
+        return data;
+    }
+
+    async function refreshSession() {
+        try {
+            const result = await requestJson(API.session);
+            session = result && result.authenticated === true && result.player && typeof result.player.name === "string" && result.player.name.length > 0 ? result : null;
+        } catch (_) {
+            session = null;
+        }
+        sessionChecked = true;
+        renderSession();
+        return session;
+    }
+
+    function openScreen() {
+        previousFocus = document.activeElement;
+        screen.hidden = false;
+        screen.setAttribute("aria-hidden", "false");
+        document.body.classList.add("auth-open");
+        setMessage("");
+        refreshSession().finally(() => {
+            if (session) logoutButton.focus();
+            else pinInput.focus();
+        });
+    }
+
+    function closeScreen() {
+        screen.hidden = true;
+        screen.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("auth-open");
+        setMessage("");
+        pinInput.value = "";
+        if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+        const glassNav = document.getElementById("mobileGlassNav");
+        if (glassNav) {
+            const links = [...glassNav.querySelectorAll(".glass-item")];
+            const cleanPath = path => path.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+            const currentPath = cleanPath(location.pathname);
+            const activeIndex = links.findIndex(el => {
+                if (el.classList.contains("glass-auth-trigger")) return false;
+                return cleanPath(new URL(el.href, location.href).pathname) === currentPath;
+            });
+            links.forEach((el, index) => {
+                el.classList.toggle("active", index === activeIndex);
+                if (index === activeIndex) el.setAttribute("aria-current", "page");
+                else el.removeAttribute("aria-current");
+            });
+        }
+    }
+
+    openButton.addEventListener("click", event => {
+        event.preventDefault();
+        openScreen();
+    });
+
+    backButton.addEventListener("click", closeScreen);
+
+    screen.addEventListener("click", event => {
+        if (event.target === screen) closeScreen();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (screen.hidden) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeScreen();
+        }
+    });
+
+    pinInput.addEventListener("input", () => {
+        pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 8);
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (submitting) return;
+
+        const pin = pinInput.value.trim();
+        if (!/^\d{8}$/.test(pin)) {
+            setMessage("Wpisz poprawny, 8-cyfrowy PIN z gry.", "error");
+            pinInput.focus();
+            return;
+        }
+
+        setBusy(true);
+        setMessage("Weryfikuję kod…");
+        try {
+            const result = await requestJson(API.verifyPin, { method: "POST", body: { pin } });
+            if (!result || result.ok !== true) throw new Error("invalid_pin");
+
+            // Sesję potwierdza dopiero osobne zapytanie z ciasteczkiem HttpOnly.
+            const verifiedSession = await refreshSession();
+            if (!verifiedSession) throw new Error("session_not_created");
+
+            pinInput.value = "";
+            setMessage("Logowanie zakończone.", "success");
+            renderSession();
+        } catch (error) {
+            pinInput.value = "";
+            if (error && error.status === 429) {
+                setMessage("Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.", "error");
+            } else if (error && error.status === 401) {
+                setMessage("PIN jest nieprawidłowy, wygasł lub został już użyty.", "error");
+            } else {
+                setMessage("Nie udało się połączyć z systemem logowania. API może nie być jeszcze skonfigurowane.", "error");
+            }
+            pinInput.focus();
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+        if (submitting) return;
+        setBusy(true);
+        try {
+            await requestJson(API.logout, { method: "POST", body: {} });
+            session = null;
+            renderSession();
+            setMessage("Wylogowano.", "success");
+        } catch (_) {
+            setMessage("Nie udało się wylogować. Spróbuj ponownie.", "error");
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    // Na starcie sprawdź, czy serwer ma już ważną sesję.
+    refreshSession();
 })();
 </script>
 
