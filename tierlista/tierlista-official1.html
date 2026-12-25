@@ -962,10 +962,12 @@ renderRanking();
 (() => {
     "use strict";
 
+    // Cloudflare Worker: endpointy są na osobnej subdomenie auth.polskiemc.pl.
+    const API_BASE = "https://auth.polskiemc.pl";
     const API = {
-        session: "/api/auth/session",
-        verifyPin: "/api/auth/pin/verify",
-        logout: "/api/auth/session/logout"
+        session: `${API_BASE}/auth/session`,
+        verifyPin: `${API_BASE}/auth/pin/verify`,
+        logout: `${API_BASE}/auth/session/logout`
     };
 
     const screen = document.getElementById("authScreen");
@@ -1022,7 +1024,7 @@ renderRanking();
     async function requestJson(url, options = {}) {
         const response = await fetch(url, {
             method: options.method || "GET",
-            credentials: "same-origin",
+            credentials: "include", // wymagane dla ciasteczka HttpOnly z auth.polskiemc.pl
             cache: "no-store",
             redirect: "error",
             headers: {
@@ -1096,6 +1098,13 @@ renderRanking();
         openScreen();
     });
 
+    if (mobileAuthButton) {
+        mobileAuthButton.addEventListener("click", event => {
+            event.preventDefault();
+            openScreen();
+        });
+    }
+
     backButton.addEventListener("click", closeScreen);
 
     screen.addEventListener("click", event => {
@@ -1144,8 +1153,18 @@ renderRanking();
                 setMessage("Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.", "error");
             } else if (error && error.status === 401) {
                 setMessage("PIN jest nieprawidłowy, wygasł lub został już użyty.", "error");
+            } else if (error && error.status === 403) {
+                setMessage("API odrzuciło domenę strony. Sprawdź APP_ORIGINS w Cloudflare Worker.", "error");
+            } else if (error && error.status === 404) {
+                setMessage("Nie znaleziono endpointu logowania. Sprawdź wdrożenie Cloudflare Worker.", "error");
+            } else if (error && error.status === 405) {
+                setMessage("API odrzuciło metodę żądania. Sprawdź adres endpointu i wdrożoną wersję Workera.", "error");
+            } else if (error && error.status === 503) {
+                setMessage("API nie jest w pełni skonfigurowane. Sprawdź sekrety i binding D1 w Cloudflare.", "error");
+            } else if (error && error.status) {
+                setMessage("API zwróciło błąd HTTP " + error.status + ".", "error");
             } else {
-                setMessage("Nie udało się połączyć z systemem logowania. API może nie być jeszcze skonfigurowane.", "error");
+                setMessage("Nie można połączyć się z API. Sprawdź domenę auth.polskiemc.pl, CORS i połączenie HTTPS.", "error");
             }
             pinInput.focus();
         } finally {
