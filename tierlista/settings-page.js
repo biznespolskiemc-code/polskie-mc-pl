@@ -4,7 +4,6 @@
   const locked = document.getElementById("settingsLocked");
   const content = document.getElementById("settingsContent");
   const loginLink = document.getElementById("settingsLoginLink");
-  const name = document.getElementById("settingsMinecraftName");
   const bioInput = document.getElementById("profileBio");
   const counter = document.getElementById("bioCounter");
   const saveButton = document.getElementById("saveBioButton");
@@ -52,8 +51,9 @@
     discordConnect.hidden = true;
     discordDisconnect.hidden = true;
     const avatar = discordState.querySelector(".discord-avatar");
-    avatar.textContent = "";
+    avatar.replaceChildren();
     avatar.style.backgroundImage = "";
+    avatar.style.backgroundColor = "#5865f2";
     if (discord.connected) {
       discordName.textContent = discord.username || "Połączone konto Discord";
       discordDescription.textContent = "Konto Discord jest przypisane do tego profilu Minecraft.";
@@ -64,9 +64,14 @@
       }
       discordDisconnect.hidden = false;
     } else {
+      const logo = document.createElement("img");
+      logo.src = "../images/dc2.png";
+      logo.alt = "";
+      logo.setAttribute("aria-hidden", "true");
+      avatar.appendChild(logo);
       discordName.textContent = "Discord niepołączony";
       discordDescription.textContent = profile.discordReady
-        ? "Połącz konto, aby przygotować dodatkową metodę logowania."
+        ? "Połącz konto, aby logować się przez Discord bez wpisywania PIN-u."
         : "Połączenie Discord wymaga konfiguracji aplikacji OAuth w Cloudflare.";
       discordConnect.hidden = !profile.discordReady;
       if (!profile.discordReady) feedback(discordFeedback, "Administrator musi dodać DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET i DISCORD_REDIRECT_URI w Workerze.");
@@ -78,7 +83,6 @@
       const profile = await request(`${API}/auth/profile`);
       locked.classList.remove("is-visible");
       content.classList.remove("is-hidden");
-      name.textContent = profile.player?.name || "—";
       bioInput.value = profile.bio || "";
       updateCounter();
       renderDiscord(profile);

@@ -37,11 +37,14 @@ function jsonResponse(request, env, payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), { status, headers });
 }
 
-function redirectResponse(location, status = 302) {
-  return new Response(null, {
-    status,
-    headers: { Location: location, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+function redirectResponse(location, status = 302, extraHeaders = {}) {
+  const headers = new Headers({
+    Location: location,
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
   });
+  for (const [key, value] of Object.entries(extraHeaders)) headers.set(key, value);
+  return new Response(null, { status, headers });
 }
 
 function emptyResponse(request, env, status = 204) {
@@ -457,79 +460,205 @@ async function startDiscordLink(request, env) {
   return redirectResponse(authorize.toString());
 }
 
+const APP_ORIGIN = "https://polskiemc.pl";
+
+function safeDiscordReturnPath(value) {
+  const fallback = "/tierlista/tierlista.html";
+  try {
+    const target = new URL(typeof value === "string" && value ? value : fallback, APP_ORIGIN);
+    if (target.origin !== APP_ORIGIN || !target.pathname.startsWith("/tierlista/") || target.pathname.includes("..")) {
+      return fallback;
+    }
+    return `${target.pathname}${target.search}`;
+  } catch {
+    return fallback;
+  }
+}
+
+function discordLoginErrorUrl(status, returnTo) {
+  const url = new URL("/tierlista/tierlista.html", APP_ORIGIN);
+  url.searchParams.set("login", "1");
+  url.searchParams.set("discord_login", status);
+  url.searchParams.set("return", safeDiscordReturnPath(returnTo));
+  return url.toString();
+}
+
+async function startDiscordLogin(request, env) {
+  if (request.method !== "GET") return jsonResponse(request, env, { error: "method_not_allowed" }, 405);
+  const returnTo = safeDiscordReturnPath(new URL(request.url).searchParams.get("return"));
+  if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !secretsReady(env, ["SESSION_PEPPER"])) {
+    return redirectResponse(discordLoginErrorUrl("not_configured", returnTo));
+  }
+
+  const state = randomToken(32);
+  const verifier = randomToken(48);
+  const challenge = await sha256Base64Url(verifier);
+  const stateHash = await hmacHex(env.SESSION_PEPPER, `discord-login:${state}`);
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("DELETE FROM auth_discord_login_states WHERE expires_at < ? OR used_at IS NOT NULL")
+    .bind(now - 24 * 60 * 60).run();
+  await env.DB.prepare(`
+    INSERT INTO auth_discord_login_states (state_hash, code_verifier, return_to, created_at, expires_at, used_at)
+    VALUES (?, ?, ?, ?, ?, NULL)
+  `).bind(stateHash, verifier, returnTo, now, now + 5 * 60).run();
+
+  const authorize = new URL("https://discord.com/oauth2/authorize");
+  authorize.searchParams.set("client_id", env.DISCORD_CLIENT_ID);
+  authorize.searchParams.set("redirect_uri", discordRedirectUri(env));
+  authorize.searchParams.set("response_type", "code");
+  authorize.searchParams.set("scope", "identify");
+  authorize.searchParams.set("state", state);
+  authorize.searchParams.set("code_challenge", challenge);
+  authorize.searchParams.set("code_challenge_method", "S256");
+  return redirectResponse(authorize.toString());
+}
+
 async function discordCallback(request, env) {
-  if (request.method !== "GET") return redirectResponse("https://polskiemc.pl/tierlista/ustawienia.html?discord=error");
+  if (request.method !== "GET") return redirectResponse(`${APP_ORIGIN}/tierlista/ustawienia.html?discord=error`);
   const url = new URL(request.url);
   const code = url.searchParams.get("code") || "";
   const state = url.searchParams.get("state") || "";
   const issuer = url.searchParams.get("iss");
-  const settingsUrl = "https://polskiemc.pl/tierlista/ustawienia.html";
-  if (!code || !state || issuer !== "https://discord.com") {
-    return redirectResponse(`${settingsUrl}?discord=cancelled`);
-  }
+  const oauthError = url.searchParams.get("error");
+  const settingsUrl = `${APP_ORIGIN}/tierlista/ustawienia.html`;
+
   if (!secretsReady(env, ["SESSION_PEPPER"]) || !env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET) {
-    return redirectResponse(`${settingsUrl}?discord=not_configured`);
+    return redirectResponse(discordLoginErrorUrl("not_configured", "/tierlista/tierlista.html"));
   }
 
-  const stateHash = await hmacHex(env.SESSION_PEPPER, `discord-oauth:${state}`);
+  // Discord cancellation returns no authorization code. Identify the pending flow
+  // from its one-time state and consume it before redirecting back to the site.
+  if (oauthError || !code) {
+    if (state) {
+      const loginStateHash = await hmacHex(env.SESSION_PEPPER, `discord-login:${state}`);
+      const loginState = await env.DB.prepare(`
+        UPDATE auth_discord_login_states SET used_at = ?
+        WHERE state_hash = ? AND used_at IS NULL AND expires_at > ?
+        RETURNING return_to
+      `).bind(Math.floor(Date.now() / 1000), loginStateHash, Math.floor(Date.now() / 1000)).first();
+      if (loginState) return redirectResponse(discordLoginErrorUrl("cancelled", loginState.return_to));
+    }
+    return redirectResponse(`${settingsUrl}?discord=cancelled`);
+  }
+  if (!state || issuer !== "https://discord.com") {
+    return redirectResponse(discordLoginErrorUrl("invalid_state", "/tierlista/tierlista.html"));
+  }
+
   const now = Math.floor(Date.now() / 1000);
-  const stateRow = await env.DB.prepare(`
+  const linkStateHash = await hmacHex(env.SESSION_PEPPER, `discord-oauth:${state}`);
+  const linkState = await env.DB.prepare(`
     UPDATE discord_oauth_states SET used_at = ?
     WHERE state_hash = ? AND used_at IS NULL AND expires_at > ?
     RETURNING uuid, code_verifier
-  `).bind(now, stateHash, now).first();
-  if (!stateRow) return redirectResponse(`${settingsUrl}?discord=invalid_state`);
+  `).bind(now, linkStateHash, now).first();
 
+  let loginState = null;
+  if (!linkState) {
+    const loginStateHash = await hmacHex(env.SESSION_PEPPER, `discord-login:${state}`);
+    loginState = await env.DB.prepare(`
+      UPDATE auth_discord_login_states SET used_at = ?
+      WHERE state_hash = ? AND used_at IS NULL AND expires_at > ?
+      RETURNING code_verifier, return_to
+    `).bind(now, loginStateHash, now).first();
+  }
+  if (!linkState && !loginState) {
+    return redirectResponse(discordLoginErrorUrl("invalid_state", "/tierlista/tierlista.html"));
+  }
+
+  const returnTo = loginState ? safeDiscordReturnPath(loginState.return_to) : "/tierlista/tierlista.html";
+  const verifier = linkState ? linkState.code_verifier : loginState.code_verifier;
   const tokenBody = new URLSearchParams({
     client_id: env.DISCORD_CLIENT_ID,
     client_secret: env.DISCORD_CLIENT_SECRET,
     grant_type: "authorization_code",
     code,
     redirect_uri: discordRedirectUri(env),
-    code_verifier: stateRow.code_verifier,
+    code_verifier: verifier,
   });
   const tokenResponse = await fetch("https://discord.com/api/v10/oauth2/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
     body: tokenBody,
   });
-  if (!tokenResponse.ok) return redirectResponse(`${settingsUrl}?discord=token_error`);
+  if (!tokenResponse.ok) {
+    return loginState
+      ? redirectResponse(discordLoginErrorUrl("token_error", returnTo))
+      : redirectResponse(`${settingsUrl}?discord=token_error`);
+  }
   const tokenData = await tokenResponse.json();
-  if (typeof tokenData.access_token !== "string") return redirectResponse(`${settingsUrl}?discord=token_error`);
+  if (typeof tokenData.access_token !== "string") {
+    return loginState
+      ? redirectResponse(discordLoginErrorUrl("token_error", returnTo))
+      : redirectResponse(`${settingsUrl}?discord=token_error`);
+  }
 
   const userResponse = await fetch("https://discord.com/api/v10/users/@me", {
     headers: { Authorization: `Bearer ${tokenData.access_token}`, "Accept": "application/json" },
   });
-  if (!userResponse.ok) return redirectResponse(`${settingsUrl}?discord=profile_error`);
+  if (!userResponse.ok) {
+    return loginState
+      ? redirectResponse(discordLoginErrorUrl("profile_error", returnTo))
+      : redirectResponse(`${settingsUrl}?discord=profile_error`);
+  }
   const discordUser = await userResponse.json();
   if (typeof discordUser.id !== "string" || typeof discordUser.username !== "string") {
-    return redirectResponse(`${settingsUrl}?discord=profile_error`);
+    return loginState
+      ? redirectResponse(discordLoginErrorUrl("profile_error", returnTo))
+      : redirectResponse(`${settingsUrl}?discord=profile_error`);
   }
 
-  const linkedToAnother = await env.DB.prepare("SELECT uuid FROM discord_links WHERE discord_id = ? LIMIT 1")
-    .bind(discordUser.id).first();
-  if (linkedToAnother && linkedToAnother.uuid !== stateRow.uuid) {
-    return redirectResponse(`${settingsUrl}?discord=already_linked`);
+  if (linkState) {
+    const linkedToAnother = await env.DB.prepare("SELECT uuid FROM discord_links WHERE discord_id = ? LIMIT 1")
+      .bind(discordUser.id).first();
+    if (linkedToAnother && linkedToAnother.uuid !== linkState.uuid) {
+      return redirectResponse(`${settingsUrl}?discord=already_linked`);
+    }
+    const existingLink = await env.DB.prepare("SELECT discord_id FROM discord_links WHERE uuid = ? LIMIT 1")
+      .bind(linkState.uuid).first();
+    if (existingLink && existingLink.discord_id !== discordUser.id) {
+      return redirectResponse(`${settingsUrl}?discord=unlink_first`);
+    }
+    await env.DB.prepare(`
+      INSERT INTO discord_links (uuid, discord_id, discord_username, discord_global_name, avatar_hash, linked_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(uuid) DO UPDATE SET
+        discord_username = excluded.discord_username,
+        discord_global_name = excluded.discord_global_name,
+        avatar_hash = excluded.avatar_hash,
+        linked_at = excluded.linked_at
+    `).bind(
+      linkState.uuid, discordUser.id, discordUser.username,
+      typeof discordUser.global_name === "string" ? discordUser.global_name : null,
+      typeof discordUser.avatar === "string" ? discordUser.avatar : null, now,
+    ).run();
+    return redirectResponse(`${settingsUrl}?discord=linked`);
   }
-  const existingLink = await env.DB.prepare("SELECT discord_id FROM discord_links WHERE uuid = ? LIMIT 1")
-    .bind(stateRow.uuid).first();
-  if (existingLink && existingLink.discord_id !== discordUser.id) {
-    return redirectResponse(`${settingsUrl}?discord=unlink_first`);
+
+  // Discord login succeeds only when this Discord ID is already linked to one
+  // Minecraft UUID. The Minecraft username is taken from the synchronized profile.
+  const linkedPlayer = await env.DB.prepare(`
+    SELECT d.uuid, p.username
+    FROM discord_links d
+    LEFT JOIN player_profiles p ON p.uuid = d.uuid
+    WHERE d.discord_id = ?
+    LIMIT 1
+  `).bind(discordUser.id).first();
+  if (!linkedPlayer) return redirectResponse(discordLoginErrorUrl("not_linked", returnTo));
+  const username = typeof linkedPlayer.username === "string" ? linkedPlayer.username : "";
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) {
+    return redirectResponse(discordLoginErrorUrl("profile_missing", returnTo));
   }
+
+  const sessionToken = randomToken(32);
+  const sessionHash = await hmacHex(env.SESSION_PEPPER, sessionToken);
   await env.DB.prepare(`
-    INSERT INTO discord_links (uuid, discord_id, discord_username, discord_global_name, avatar_hash, linked_at)
-    VALUES (?, ?, ?, ?, ?, ?)
-    ON CONFLICT(uuid) DO UPDATE SET
-      discord_username = excluded.discord_username,
-      discord_global_name = excluded.discord_global_name,
-      avatar_hash = excluded.avatar_hash,
-      linked_at = excluded.linked_at
-  `).bind(
-    stateRow.uuid, discordUser.id, discordUser.username,
-    typeof discordUser.global_name === "string" ? discordUser.global_name : null,
-    typeof discordUser.avatar === "string" ? discordUser.avatar : null, now,
-  ).run();
-  return redirectResponse(`${settingsUrl}?discord=linked`);
+    INSERT INTO auth_sessions (token_hash, uuid, username, created_at, expires_at, revoked_at)
+    VALUES (?, ?, ?, ?, ?, NULL)
+  `).bind(sessionHash, linkedPlayer.uuid, username, now, now + SESSION_TTL_SECONDS).run();
+
+  const destination = new URL(returnTo, APP_ORIGIN);
+  destination.searchParams.set("discord_login", "success");
+  return redirectResponse(destination.toString(), 302, { "Set-Cookie": sessionCookie(sessionToken, env) });
 }
 
 async function unlinkDiscord(request, env) {
@@ -560,6 +689,7 @@ export default {
       if (path === "/auth/session/logout") return await logout(request, env);
       if (path === "/auth/profile") return await getMyProfile(request, env);
       if (path === "/auth/profile/bio") return await saveBio(request, env);
+      if (path === "/auth/discord/login") return await startDiscordLogin(request, env);
       if (path === "/auth/discord/link") return await startDiscordLink(request, env);
       if (path === "/auth/discord/callback") return await discordCallback(request, env);
       if (path === "/auth/discord/unlink") return await unlinkDiscord(request, env);

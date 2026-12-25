@@ -58,7 +58,7 @@
     transition: transform .2s ease, background .2s ease;
   }
   .mobile-discord-link:hover { transform: translateY(-1px); background: rgba(38,38,44,.9); }
-  .mobile-discord-link img { display: block; width: 23px; height: 23px; object-fit: contain; }
+  .mobile-discord-link img { display: block; width: 29px; height: 29px; object-fit: contain; }
 
   .mobile-bottom-glow {
     position: fixed;
@@ -67,7 +67,7 @@
     display: block;
     height: calc(132px + env(safe-area-inset-bottom));
     pointer-events: none;
-    opacity: .90;
+    opacity: .45;
     background:
       radial-gradient(ellipse 68% 56% at 50% 100%, rgba(0,0,0,.90) 0%, rgba(0,0,0,.50) 44%, rgba(0,0,0,0) 100%),
       linear-gradient(to top, rgba(0,0,0,.64) 0%, rgba(0,0,0,.24) 46%, transparent 100%);

@@ -17,7 +17,7 @@ Nie twórz dodatkowego poziomu `POLSKIEMC-profiles-discord-update/` w repozytori
 - Mobilny górny pasek: po lewej „Wróć do strony głównej” w stylistyce przycisku powrotu z logowania, po prawej skrót do Discorda.
 - Ciemna, rozmyta poświata od dołu ekranu, pod dolnym paskiem Liquid Glass.
 - Dolne menu Liquid Glass znika przy przewijaniu w dół i wraca przy przewijaniu w górę lub dotknięciu dolnej krawędzi.
-- Dolna nawigacja ma 4 pozycje: Tierlista/Tier Test, Statystyki, Ustawienia, Konto. Regulamin i Rekrutacja są osobnymi stronami w `tierlista/`.
+- Dolna nawigacja ma 4 pozycje: Tierlista, Statystyki, Regulamin, Konto. Tier Test, Ustawienia i Rekrutacja są dostępne z menu konta.
 - „Profil” został nazwany „Statystyki”. Na tej stronie pozostaje wyszukiwanie i przeglądanie graczy.
 - Ikona Ustawień została odświeżona; przy ikonie nie ma strzałki.
 - Na stronie Ustawienia dodano skrót do Rekrutacji. Menu konta zawiera także pozycję Rekrutacja.
@@ -48,17 +48,16 @@ Rozpakuj ZIP i skopiuj zawartość katalogu `tierlista/` do istniejącego katalo
 - `tierlista/tierlista.html` — główna tierlista z nową nawigacją;
 - `tierlista/profile.html` — strona **Statystyki** (wyszukiwanie i przeglądanie graczy);
 - `tierlista/ustawienia.html` — bio, połączenie Discord i skrót do Rekrutacji;
+- `tierlista/tiertest.html` — osobna strona instrukcji logowania PIN-em lub połączonym Discordem;
 - `tierlista/regulamin.html` i `tierlista/rekrutacja.html` — osobne podstrony w katalogu tierlisty;
 - `tierlista/mobile-shell.css` i `tierlista/mobile-shell.js` — górny pasek mobilny, ciemna poświata i ukrywanie Liquid Glass podczas przewijania;
 - `tierlista/style-profile.css`, `tierlista/style-tierlista.css`, `tierlista/page-account.js`, `tierlista/profile-page.js`, `tierlista/settings-page.js` — style i logika stron.
 
 Nie usuwaj istniejących `../style-index.css`, `images/` ani innych zasobów witryny. Nowe strony korzystają z tych samych zasobów.
 
-W menu konta kolejność to **Tier Test → Statystyki → Ustawienia → Rekrutacja → Wyloguj się**. Dolny pasek na stronie tierlisty ma **Tierlista → Statystyki → Ustawienia → Konto**; na stronach Statystyki/Ustawienia/podstronach informacyjnych pierwszy przycisk prowadzi do Tier Testu. Na telefonie u góry jest skrót do strony głównej po lewej i Discord po prawej.
+W menu konta kolejność to **Tier Test → Ustawienia → Rekrutacja → Wyloguj się**. Górna nawigacja desktopowa zawiera **Tierlista → Statystyki → Regulamin**. Dolny pasek mobilny na wszystkich podstronach ma cztery pozycje: **Tierlista → Statystyki → Regulamin → Konto**; na stronach konta (Ustawienia, Rekrutacja i Tier Test) aktywna jest pozycja Konto. Na telefonie u góry jest skrót do strony głównej po lewej i Discord po prawej.
 
-`regulamin.html` przedstawia skrót zasad i odsyła do pełnej wersji na stronie głównej; `rekrutacja.html` opisuje role i wymagania, a przycisk formularza prowadzi do istniejącego formularza. W ten sposób nie duplikujemy formularza ani jego obsługi.
-
-**Link Rekrutacja wewnątrz samej strony Tier Test:** źródłowy plik HTML tej strony nie był dołączony do poprzedniego ZIP-a. W paczce znajduje się gotowy fragment `tierlista/TIERTES-REKRUTACJA-SNIPPET.html.txt`. Jeżeli chcesz mieć bezpośredni przycisk także na samej stronie Tier Test, wklej ten fragment do jej istniejącego HTML-a obok nawigacji. Link Rekrutacja jest już w menu konta i w Ustawieniach.
+`regulamin.html` przedstawia skrót zasad i odsyła do pełnej wersji na stronie głównej; `rekrutacja.html` opisuje role i wymagania, a przycisk formularza prowadzi do istniejącego formularza. `tiertest.html` jest osobną podstroną opisującą aktualny proces uzyskania PIN-u przez `/tiertest` i logowania do konta. W ten sposób strona nie udaje systemu zapisów ani oceniania tierów, którego obecne API nie obsługuje.
 
 ## 2. Migracja Cloudflare D1 — wykonaj przed wdrożeniem nowego Workera
 
@@ -66,16 +65,16 @@ W panelu Cloudflare otwórz D1 → `polskiemc-auth` → Console. Skopiuj i wykon
 
 `worker/migrations/0002_profiles_discord.sql`
 
-Migracja tworzy tabele `player_profiles`, `player_tiers`, `discord_links` i `discord_oauth_states`. Nie usuwaj obecnych tabel PIN-ów i sesji.
+Migracja 0002 tworzy tabele `player_profiles`, `player_tiers`, `discord_links` i `discord_oauth_states`. Migracja 0003 dodaje jednorazowe stany OAuth używane wyłącznie do logowania Discord. Nie usuwaj obecnych tabel PIN-ów i sesji.
 
-Migracja `0001_initial.sql` dokumentuje istniejące tabele PIN/sesji. Ponieważ zostały już wcześniej utworzone ręcznie, **nie wykonuj jej ponownie**. Wykonaj tylko `0002_profiles_discord.sql` raz.
+Migracja `0001_initial.sql` dokumentuje istniejące tabele PIN/sesji. Ponieważ zostały już wcześniej utworzone ręcznie, **nie wykonuj jej ponownie**. Wykonaj `0002_profiles_discord.sql` tylko raz (jeżeli nie była wcześniej wykonana), a następnie `0003_discord_login.sql` tylko raz.
 
 ## 3. Aktualizacja Cloudflare Worker
 
 Skopiuj katalog `worker/` z paczki do głównego katalogu repozytorium, zachowując ścieżki:
 
 - `worker/src/index.js` — zastąp istniejący Worker entrypoint,
-- `worker/migrations/0002_profiles_discord.sql` — dodaj tę migrację,
+- `worker/migrations/0002_profiles_discord.sql` i `worker/migrations/0003_discord_login.sql` — dodaj obie migracje (wykonaj tylko te, których jeszcze nie ma w D1),
 - `worker/package.json` i `worker/wrangler.toml` — zachowaj strukturę z paczki; `wrangler.toml` zawiera Database ID przekazane w rozmowie.
 
 W panelu Cloudflare ustaw Root directory `worker`; plik entrypoint ma ścieżkę `src/index.js`, zgodnie z `main` w `wrangler.toml`.
@@ -100,7 +99,9 @@ W Cloudflare → Workers & Pages → `polskiemc-tier-auth` → Settings → Vari
 
 `DISCORD_REDIRECT_URI` jest też wpisany w `wrangler.toml`. Nie wklejaj Client Secret do GitHuba, HTML, JavaScriptu ani konfiguracji pluginu. Po dodaniu ustawień wdroż nową wersję Workera.
 
-Ten etap **łączy konto Discord z profilem Minecraft**. Samo logowanie Discordem jako alternatywna metoda będzie osobnym kolejnym etapem — obecny pakiet nie pokazuje, że Discord-login już działa.
+Po połączeniu konta w Ustawieniach przycisk „Zaloguj się przez Discord” umożliwia logowanie do przypisanego profilu Minecraft. Logowanie akceptuje wyłącznie Discord ID zapisane wcześniej w tabeli `discord_links`; nie tworzy automatycznie nowego profilu i nie łączy kont po samym nicku.
+
+Przed wdrożeniem tej wersji wykonaj dodatkowo migrację `worker/migrations/0003_discord_login.sql` w D1 `polskiemc-auth`. Nie usuwaj istniejących tabel ani danych.
 
 ## 5. Katalog graczy — zbuduj ProfileSync
 
@@ -159,14 +160,10 @@ Kategorie: `mace`, `breach-swap`, `rocket-mace`, `spear-mace`, `sword`, `axe`, `
 - Biografia jest zwykłym tekstem i wyświetla się przez `textContent`.
 - Discord korzysta z Authorization Code + PKCE, `state` i scope `identify`; Client Secret pozostaje wyłącznie po stronie Workera. Discord dokumentuje `iss` w odpowiedzi OAuth i wymianę kodu z typem `application/x-www-form-urlencoded`.
 
-## Link Rekrutacja na istniejącej stronie Tier Test
-
-W przekazanym pakiecie nie było źródłowego pliku HTML strony `/tierlista/tiertest`, dlatego nie nadpisuję go w ciemno. W ZIP-ie znajduje się gotowy fragment `tierlista/TIERTES-REKRUTACJA-SNIPPET.html.txt`. Wklej go w istniejącym pliku strony Tier Test obok jej nawigacji, jeżeli chcesz mieć tam bezpośredni skrót „Rekrutacja”. Pozostałe strony i menu konta już linkują do `rekrutacja.html`.
-
 ## Kolejność uruchomienia
 
 1. Najpierw rozpakuj ZIP i skopiuj pliki jak opisano wyżej; sam upload pliku ZIP nie wystarczy.
-2. W Cloudflare D1 `polskiemc-auth` wykonaj **tylko raz** migrację `worker/migrations/0002_profiles_discord.sql` (jeśli nie była jeszcze wykonana). Migracji `0001_initial.sql` nie wykonuj ponownie, bo tabele PIN/sesji są już utworzone.
+2. W Cloudflare D1 `polskiemc-auth` upewnij się, że migracja `0002_profiles_discord.sql` była wykonana, a następnie wykonaj **raz** `0003_discord_login.sql`. Migracji `0001_initial.sql` nie wykonuj ponownie, bo tabele PIN/sesji są już utworzone.
 3. Sprawdź `worker/wrangler.toml`: `database_id` musi być ID Twojej bazy D1.
 4. Po commicie Cloudflare Workers Builds powinien wdrożyć folder `worker/`; sprawdź `https://auth.polskiemc.pl/health`.
 5. Dodaj ustawienia Discord OAuth do sekretów/zmiennych Workera zgodnie z sekcją Discord w dalszej części instrukcji.

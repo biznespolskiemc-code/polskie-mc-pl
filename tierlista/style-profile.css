@@ -22,7 +22,7 @@
 .profile-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
 .profile-heading h2 { margin: 0; color: #fff; font-size: clamp(22px,3vw,30px); font-weight: 800; letter-spacing: -.7px; }
 .profile-heading p { margin: 7px 0 0; color: #85858d; font-size: 11px; line-height: 1.7; }
-.profile-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(214,24,65,.22); border-radius: 999px; background: rgba(214,24,65,.08); color: #ef7890; font-size: 9px; font-weight: 800; }
+.profile-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(53,211,137,.28); border-radius: 999px; background: rgba(53,211,137,.09); color: #54dda0; font-size: 9px; font-weight: 800; }
 .profile-toolbar { display: grid; grid-template-columns: minmax(0,1fr) 230px; gap: 12px; margin-bottom: 18px; }
 .profile-search-wrap { position: relative; }
 .profile-search-wrap svg { position: absolute; top: 50%; left: 15px; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: #777; stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
@@ -79,6 +79,7 @@
 .settings-feedback.success { color: #42d4a0; }
 .discord-state { display: flex; align-items: center; gap: 12px; margin: 14px 0; padding: 12px; border: 1px solid rgba(255,255,255,.07); border-radius: 13px; background: rgba(255,255,255,.025); }
 .discord-avatar { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; background: #5865f2; object-fit: cover; }
+.discord-avatar img { display: block; width: 100%; height: 100%; padding: 8px; object-fit: contain; }
 .discord-state strong { display: block; color: #fff; font-size: 10px; }
 .discord-state span { display: block; margin-top: 4px; color: #85858d; font-size: 8px; }
 .discord-action { border-color: rgba(88,101,242,.5); background: #5865f2; }
