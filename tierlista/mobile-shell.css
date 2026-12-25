@@ -63,15 +63,15 @@
   .mobile-bottom-glow {
     position: fixed;
     z-index: 9998;
-    left: -8%; right: -8%; bottom: -18px;
+    left: -8%; right: -8%; bottom: -30px;
     display: block;
-    height: calc(190px + env(safe-area-inset-bottom));
+    height: calc(132px + env(safe-area-inset-bottom));
     pointer-events: none;
-    opacity: .98;
+    opacity: .90;
     background:
-      radial-gradient(ellipse 75% 65% at 50% 100%, rgba(0,0,0,.98) 0%, rgba(0,0,0,.74) 42%, rgba(0,0,0,0) 100%),
-      linear-gradient(to top, rgba(0,0,0,.84) 0%, rgba(0,0,0,.42) 48%, transparent 100%);
-    filter: blur(8px);
+      radial-gradient(ellipse 68% 56% at 50% 100%, rgba(0,0,0,.90) 0%, rgba(0,0,0,.50) 44%, rgba(0,0,0,0) 100%),
+      linear-gradient(to top, rgba(0,0,0,.64) 0%, rgba(0,0,0,.24) 46%, transparent 100%);
+    filter: blur(7px);
     transition: opacity .32s ease, visibility .32s ease;
   }
 
