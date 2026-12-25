@@ -172,3 +172,8 @@ Kategorie: `mace`, `breach-swap`, `rocket-mace`, `spear-mace`, `sword`, `axe`, `
 8. Otwórz `https://polskiemc.pl/tierlista/profile.html` i `https://polskiemc.pl/tierlista/ustawienia.html`. Sprawdź na telefonie skróty u góry, dolne Liquid Glass i reakcję paska na przewijanie.
 
 Nie zmieniaj rekordów DNS głównej domeny `@` ani `www`. Nowe strony statyczne są pod GitHub Pages; API pozostaje pod `auth.polskiemc.pl`.
+
+
+### Nawigacja Liquid Glass (26.12.2026)
+
+Wszystkie podstrony w `tierlista/` korzystają ze wspólnego silnika wskaźnika sprężynowego w `tierlista/mobile-shell.js`. Główna `tierlista.html` zachowuje dotychczasowy silnik inline. Strona ustawień pokazuje teraz rozpoznany status HTTP/CORS zamiast ogólnego komunikatu o migracji.

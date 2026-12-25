@@ -2,9 +2,10 @@ name = "polskiemc-tier-auth"
 main = "src/index.js"
 compatibility_date = "2026-12-25"
 
-# Zachowuj zmienne ustawione w Cloudflare Dashboard
+# Zachowuj zmienne ustawione w Cloudflare Dashboard podczas kolejnych wdrożeń.
 keep_vars = true
 
+# Cloudflare utworzy DNS i certyfikat dla tego subdomenowego API.
 [[routes]]
 pattern = "auth.polskiemc.pl"
 custom_domain = true
