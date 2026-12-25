@@ -942,7 +942,7 @@ body.auth-open > #topBtn {
 .glass-auth-trigger:focus-visible { outline: 2px solid rgba(255,255,255,.8); outline-offset: -4px; border-radius: 16px; }
 
 @media (max-width: 800px) {
-    .mobile-glass-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .mobile-glass-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 550px) {

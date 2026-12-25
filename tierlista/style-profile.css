@@ -109,3 +109,12 @@
     .profile-subnav a { min-height: 39px; padding: 0 11px; font-size: 9px; }
     .settings-card { padding: 16px; }
 }
+
+/* Skrót do rekrutacji w ustawieniach konta */
+.settings-recruitment-card { display: flex; align-items: center; gap: 16px; margin-top: 14px; border-color: rgba(214,24,65,.17); background: linear-gradient(135deg, rgba(214,24,65,.055), rgba(255,255,255,.018)); }
+.settings-recruitment-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; border: 1px solid rgba(214,24,65,.24); border-radius: 14px; background: rgba(214,24,65,.1); color: #ef7890; }
+.settings-recruitment-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.settings-recruitment-copy { min-width: 0; }
+.settings-recruitment-copy h3 { margin: 0; color: #fff; font-size: 13px; font-weight: 800; }
+.settings-recruitment-copy p { margin: 6px 0 11px; color: #85858d; font-size: 9px; line-height: 1.7; }
+@media(max-width:600px){ .settings-recruitment-card{align-items:flex-start;padding:15px;} }

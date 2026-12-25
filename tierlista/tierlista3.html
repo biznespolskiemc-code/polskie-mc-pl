@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 
@@ -8,7 +7,7 @@
 
     <title>POLSKIEMC.PL | Tierlista</title>
 
-    <meta name="description" content="Tierlista POLSKIEMC.PL — funkcja jest obecnie w przygotowaniu.">
+    <meta name="description" content="Tierlista POLSKIEMC.PL — sprawdź rankingi graczy Minecraft w różnych trybach PvP.">
     <meta name="theme-color" content="#090909">
 
     <link rel="icon" type="image/png" href="../images/polskiemc.png">
@@ -19,815 +18,846 @@
 
     <link rel="stylesheet" href="../style-index.css">
     <link rel="stylesheet" href="style-tierlista.css">
-
     <style id="glass-nav-css">
+/* LIQUID GLASS NAV — style wbudowane (niezależne od cache style-index.css) */
+.mobile-glass-nav { display: none; }
 
-    /* =====================================================
-       LIQUID GLASS NAV
-    ===================================================== */
+@media (max-width: 800px) {
 
+    .hamburger, .menu { display: none !important; }
+    body { padding-bottom: 120px; }
+    footer { padding-bottom: 140px; }
+    #topBtn { bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
+
+    /* ---------- DOLNY PASEK LIQUID GLASS ---------- */
     .mobile-glass-nav {
-        display: none;
+        --r: 28px;
+        --pad: 6px;
+
+        position: fixed; z-index: 10000;
+        left: 0; right: 0; margin-inline: auto;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+
+        width: min(calc(100% - 28px), 440px);
+        height: 72px; padding: var(--pad);
+
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+
+        border-radius: var(--r);
+        overflow: hidden;
+        isolation: isolate;
+
+        background:
+            linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 55%, rgba(255,255,255,.06)),
+            rgba(18,18,24,.55);
+
+        -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.08);
+        backdrop-filter: blur(24px) saturate(190%) brightness(1.08);
+
+        box-shadow:
+            0 16px 40px rgba(0,0,0,.5),
+            inset 0 1px 0 rgba(255,255,255,.18),
+            inset 0 -1px 0 rgba(255,255,255,.04);
+
+        user-select: none; -webkit-user-select: none;
+        touch-action: pan-y;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    @media (max-width: 800px) {
-
-        .hamburger,
-        .menu {
-            display: none !important;
-        }
-
-        body {
-            padding-bottom: 120px;
-        }
-
-        footer {
-            padding-bottom: 140px;
-        }
-
-        #topBtn {
-            bottom: calc(110px + env(safe-area-inset-bottom)) !important;
-        }
-
-        .mobile-glass-nav {
-            --r: 28px;
-            --pad: 6px;
-
-            position: fixed;
-            z-index: 10000;
-            left: 0;
-            right: 0;
-            margin-inline: auto;
-
-            bottom: calc(18px + env(safe-area-inset-bottom));
-
-            width: min(calc(100% - 28px), 440px);
-            height: 72px;
-            padding: var(--pad);
-
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-
-            border-radius: var(--r);
-            overflow: hidden;
-            isolation: isolate;
-
-            background:
-                linear-gradient(
-                    180deg,
-                    rgba(255,255,255,.14),
-                    rgba(255,255,255,.03) 55%,
-                    rgba(255,255,255,.06)
-                ),
-                rgba(18,18,24,.55);
-
-            -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.08);
-            backdrop-filter: blur(24px) saturate(190%) brightness(1.08);
-
-            box-shadow:
-                0 16px 40px rgba(0,0,0,.5),
-                inset 0 1px 0 rgba(255,255,255,.18),
-                inset 0 -1px 0 rgba(255,255,255,.04);
-
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: pan-y;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .mobile-glass-nav::after,
-        .glass-indicator::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1px;
-            pointer-events: none;
-
-            background: linear-gradient(
-                160deg,
-                rgba(255,255,255,.55),
-                rgba(255,255,255,.08) 35%,
-                rgba(255,255,255,.04) 65%,
-                rgba(255,255,255,.3)
-            );
-
-            -webkit-mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-
-            -webkit-mask-composite: xor;
-
-            mask:
-                linear-gradient(#000 0 0) content-box exclude,
-                linear-gradient(#000 0 0);
-
-            mask-composite: exclude;
-        }
-
-        .mobile-glass-nav::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: 4;
-            border-radius: inherit;
-            pointer-events: none;
-
-            background: radial-gradient(
-                120% 70% at 50% -10%,
-                rgba(255,255,255,.16),
-                transparent 60%
-            );
-        }
-
-        .glass-indicator {
-            position: absolute;
-            z-index: 1;
-            top: var(--pad);
-            left: 0;
-
-            height: calc(100% - var(--pad) * 2);
-            width: 0;
-
-            border-radius: calc(var(--r) - var(--pad));
-            transform-origin: 50% 50%;
-            will-change: transform;
-            pointer-events: none;
-
-            background:
-                radial-gradient(
-                    90% 60% at 30% 0%,
-                    rgba(255,255,255,.38),
-                    transparent 60%
-                ),
-                radial-gradient(
-                    70% 70% at 80% 110%,
-                    rgba(214,24,65,.35),
-                    transparent 70%
-                ),
-                linear-gradient(
-                    145deg,
-                    rgba(255,255,255,.2),
-                    rgba(214,24,65,.16) 55%,
-                    rgba(255,255,255,.08)
-                );
-
-            box-shadow:
-                0 6px 22px rgba(214,24,65,.22),
-                inset 0 1px 2px rgba(255,255,255,.45),
-                inset 0 -3px 8px rgba(0,0,0,.18),
-                inset 0 0 14px rgba(255,255,255,.06);
-        }
-
-        .glass-item {
-            position: relative;
-            z-index: 3;
-            min-width: 0;
-
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-
-            color: rgba(255,255,255,.55);
-            font-family: 'Montserrat', sans-serif;
-
-            transition: color .3s ease;
-        }
-
-        .glass-item.active {
-            color: #fff;
-        }
-
-        .glass-icon {
-            width: 22px;
-            height: 22px;
-            display: block;
-
-            transition:
-                transform .45s cubic-bezier(.22,1.4,.36,1),
-                filter .3s ease;
-        }
-
-        .glass-icon svg {
-            width: 100%;
-            height: 100%;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .glass-item.active .glass-icon {
-            transform: translateY(-1px) scale(1.12);
-            filter: drop-shadow(0 0 8px rgba(255,255,255,.45));
-        }
-
-        .glass-label {
-            font-size: 9px;
-            font-weight: 700;
-            line-height: 1;
-            white-space: nowrap;
-            letter-spacing: -.1px;
-        }
-
-        .mobile-glass-nav {
-            animation: none !important;
-            transform: none !important;
-        }
-
-        .glass-indicator {
-            filter: none !important;
-            animation: none !important;
-            transition: none !important;
-            -webkit-backdrop-filter: none !important;
-            backdrop-filter: none !important;
-        }
-
-        .glass-indicator::before {
-            content: none !important;
-        }
-
-        .mobile-glass-nav::after,
-        .glass-indicator::after {
-            animation: none !important;
-        }
-
-        .glass-item.active {
-            transform: none !important;
-        }
+    /* równa ramka (rim) rysowana maską — zero krzywizn */
+    .mobile-glass-nav::after,
+    .glass-indicator::after {
+        content: ""; position: absolute; inset: 0;
+        border-radius: inherit; padding: 1px; pointer-events: none;
+        background: linear-gradient(160deg,
+            rgba(255,255,255,.55),
+            rgba(255,255,255,.08) 35%,
+            rgba(255,255,255,.04) 65%,
+            rgba(255,255,255,.3));
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        mask-composite: exclude;
     }
 
-    @media (max-width: 380px) {
-
-        .mobile-glass-nav {
-            height: 66px;
-            bottom: calc(12px + env(safe-area-inset-bottom));
-        }
-
-        .glass-icon {
-            width: 20px;
-            height: 20px;
-        }
-
-        .glass-label {
-            font-size: 8px;
-        }
+    /* połysk u góry paska */
+    .mobile-glass-nav::before {
+        content: ""; position: absolute; inset: 0; z-index: 4;
+        border-radius: inherit; pointer-events: none;
+        background: radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,.16), transparent 60%);
     }
 
-    /* =====================================================
-       KOMUNIKAT NIEDOSTĘPNOŚCI
-    ===================================================== */
+    /* płynne szkło / kropla wody */
+    .glass-indicator {
+        position: absolute; z-index: 1;
+        top: var(--pad); left: 0;
+        height: calc(100% - var(--pad) * 2); width: 0;
+        border-radius: calc(var(--r) - var(--pad));
+        transform-origin: 50% 50%;
+        will-change: transform;
+        pointer-events: none;
 
-    .tier-unavailable {
-        max-width: 760px;
-        margin: 70px auto;
-        padding: 65px 30px;
+        background:
+            radial-gradient(90% 60% at 30% 0%, rgba(255,255,255,.38), transparent 60%),
+            radial-gradient(70% 70% at 80% 110%, rgba(214,24,65,.35), transparent 70%),
+            linear-gradient(145deg, rgba(255,255,255,.2), rgba(214,24,65,.16) 55%, rgba(255,255,255,.08));
 
-        text-align: center;
-
-        background: linear-gradient(145deg, #111111, #090909);
-        border: 1px solid rgba(185, 23, 58, .25);
-        border-radius: 20px;
-
-        box-shadow: 0 15px 50px rgba(0, 0, 0, .35);
-
-        opacity: 0;
-        transform: translateY(20px);
-
-        transition:
-            opacity .7s ease,
-            transform .7s ease;
+        box-shadow:
+            0 6px 22px rgba(214,24,65,.22),
+            inset 0 1px 2px rgba(255,255,255,.45),
+            inset 0 -3px 8px rgba(0,0,0,.18),
+            inset 0 0 14px rgba(255,255,255,.06);
     }
 
-    .tier-unavailable.visible {
-        opacity: 1;
-        transform: translateY(0);
+    /* zakładki */
+    .glass-item {
+        position: relative; z-index: 3; min-width: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+        color: rgba(255,255,255,.55);
+        font-family: 'Montserrat', sans-serif;
+        transition: color .3s ease;
+    }
+    .glass-item.active { color: #fff; }
+
+    .glass-icon {
+        width: 22px; height: 22px; display: block;
+        transition: transform .45s cubic-bezier(.22,1.4,.36,1), filter .3s ease;
+    }
+    .glass-icon svg {
+        width: 100%; height: 100%; fill: none; stroke: currentColor;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .glass-item.active .glass-icon {
+        transform: translateY(-1px) scale(1.12);
+        filter: drop-shadow(0 0 8px rgba(255,255,255,.45));
     }
 
-    .unavailable-icon {
-        width: 76px;
-        height: 76px;
-        margin: 0 auto 25px;
+    .glass-label { font-size: 9px; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: -.1px; }
 
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    /* reset po starych wersjach paska */
+    .mobile-glass-nav { animation: none !important; transform: none !important; }
+    .glass-indicator { filter: none !important; animation: none !important; transition: none !important;
+        -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .glass-indicator::before { content: none !important; }
+    .mobile-glass-nav::after, .glass-indicator::after { animation: none !important; }
+    .glass-item.active { transform: none !important; }
+}
 
-        border-radius: 22px;
-
-        background: rgba(185, 23, 58, .12);
-        border: 1px solid rgba(185, 23, 58, .3);
-
-        color: #d61841;
-    }
-
-    .unavailable-icon svg {
-        width: 36px;
-        height: 36px;
-
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.7;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-
-    .tier-unavailable h2 {
-        margin: 0 0 15px;
-
-        color: #fff;
-        font-size: 25px;
-        font-weight: 800;
-    }
-
-    .tier-unavailable p {
-        max-width: 520px;
-        margin: 0 auto 25px;
-
-        color: #999;
-        font-size: 14px;
-        line-height: 1.8;
-    }
-
-    .unavailable-status {
-        display: inline-block;
-
-        padding: 9px 20px;
-        border-radius: 30px;
-
-        color: #ef527c;
-        background: rgba(185, 23, 58, .13);
-        border: 1px solid rgba(185, 23, 58, .3);
-
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 1.5px;
-    }
-
-    @media (max-width: 600px) {
-
-        .tier-unavailable {
-            margin: 35px 0;
-            padding: 50px 22px;
-        }
-
-        .tier-unavailable h2 {
-            font-size: 21px;
-        }
-
-        .tier-unavailable p {
-            font-size: 13px;
-        }
-    }
-
-    </style>
+@media (max-width: 380px) {
+    .mobile-glass-nav { height: 66px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .glass-icon { width: 20px; height: 20px; }
+    .glass-label { font-size: 8px; }
+}
+</style>
 </head>
 
 <body>
 
-<!-- =====================================================
-     NAWIGACJA GÓRNA — PC
-===================================================== -->
+<!-- EKRAN LOGOWANIA — celowo poza nawigacją i układem strony -->
+<main class="auth-screen" id="authScreen" hidden aria-hidden="true">
+    <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
+        <button class="auth-back" id="authBackButton" type="button" aria-label="Wróć do tierlisty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6M9 12h11"/></svg>
+            <span>WRÓĆ DO TIERLISTY</span>
+        </button>
 
+        <a class="auth-logo" href="https://polskiemc.pl/tierlista/tierlista" aria-label="POLSKIEMC.PL Tierlista">
+            <img src="../images/pl-tier.png" alt="POLSKIEMC.PL Tierlista">
+        </a>
+
+        <div class="auth-shield" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.8-2.8 8-7 10-4.2-2-7-5.2-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+
+        <p class="auth-eyebrow">BEZPIECZNY DOSTĘP</p>
+        <h1 id="authTitle">Zaloguj się</h1>
+        <p class="auth-description" id="authDescription">Wygeneruj jednorazowy kod w grze komendą <code>/tiertest</code>, a następnie wpisz go poniżej.</p>
+
+        <div class="auth-session-panel" id="authSessionPanel" hidden>
+            <div class="auth-session-icon" aria-hidden="true">✓</div>
+            <h2>Jesteś zalogowany</h2>
+            <p>Zalogowano jako <strong id="authSessionPlayer">—</strong>.</p>
+            <button type="button" class="auth-submit auth-continue" id="authContinueButton">
+                <span>KONTYNUUJ</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+        </div>
+
+        <form class="auth-form" id="pinLoginForm" autocomplete="on">
+            <label for="pinInput">JEDNORAZOWY PIN Z GRY</label>
+            <div class="auth-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
+                <input id="pinInput" name="pin" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" minlength="8" maxlength="8" placeholder="••••••••" aria-describedby="pinHelp" required>
+            </div>
+            <p class="auth-help" id="pinHelp">Kod ma 8 cyfr i jest jednorazowy. Nie udostępniaj go innym osobom.</p>
+            <button class="auth-submit" id="pinSubmitButton" type="submit">
+                <span class="auth-submit-label">ZALOGUJ SIĘ</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+        </form>
+
+        <div class="auth-divider"><span>INNA METODA</span></div>
+        <button class="auth-alternative" type="button" disabled aria-disabled="true">
+            <span class="auth-alternative-main">Nick i hasło do NavAuth</span>
+            <span class="auth-coming-soon">WKRÓTCE</span>
+        </button>
+
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        <p class="auth-footnote">Po zalogowaniu sesja zostanie zapamiętana na tym urządzeniu. PIN nie jest zapisywany w przeglądarce.</p>
+    </section>
+</main>
+
+<!-- MENU KONTA — Tier Test znajduje się nad Ustawieniami -->
+<div class="account-menu" id="accountMenu" role="menu" aria-label="Menu konta" aria-hidden="true" hidden>
+    <div class="account-menu-main" id="accountMenuMain">
+        <div class="account-menu-user">
+            <span class="account-menu-eyebrow">ZALOGOWANO JAKO</span>
+            <strong id="accountMenuPlayer">—</strong>
+        </div>
+        <a href="https://polskiemc.pl/tierlista/tiertest" class="account-menu-item" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 17.5-11-11V3h3l11 11"/><path d="m13 19 6-6m-3 3 4 4m-1-8 2-2"/></svg>
+            <span>Tier Test</span>
+        </a>
+        <a href="ustawienia.html" class="account-menu-item" id="accountSettingsButton" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.4 2.4-1.4-.6a7.6 7.6 0 0 1-1.4.8l-.3 1.5h-2.8l-.3-1.5a7.6 7.6 0 0 1-1.4-.8l-1.4.6-1.4-2.4 1.1-.9a7.4 7.4 0 0 1 0-1.6l-1.1-.9 1.4-2.4 1.4.6a7.6 7.6 0 0 1 1.4-.8l.3-1.5h2.8l.3 1.5a7.6 7.6 0 0 1 1.4.8l1.4-.6 1.4 2.4-1.1.9a7.4 7.4 0 0 1 0 1.6Z"/></svg>
+            <span>Ustawienia</span>
+        </a>
+        <div class="account-menu-divider"></div>
+        <button type="button" class="account-menu-item account-menu-logout" id="accountLogoutButton" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+            <span>Wyloguj się</span>
+        </button>
+    </div>
+</div>
+
+
+<!-- NAWIGACJA GÓRNA — PC -->
 <nav class="navbar" aria-label="Nawigacja główna">
-
     <div class="nav-container">
-    <a href="https://polskiemc.pl/" class="logo" aria-label="POLSKIEMC.PL — strona główna">
-        <img src="../images/polskiemc.png" alt="POLSKIEMC.PL">
-    </a>
+        <a href="https://polskiemc.pl/tierlista/tierlista" class="logo" aria-label="POLSKIEMC.PL Tierlista">
+            <img src="../images/pl-tier.png" alt="POLSKIEMC.PL Tierlista">
+        </a>
 
         <div class="menu" id="menu">
-            <a href="https://polskiemc.pl/">Strona główna</a>
-            <a href="https://polskiemc.pl/sklep/sklep">Sklep</a>
+            <a href="https://polskiemc.pl/tierlista/tierlista" class="active">Tierlista</a>
+            <a href="profile.html">Profil</a>
             <a href="https://polskiemc.pl/regulamin">Regulamin</a>
             <a href="https://polskiemc.pl/rekrutacja">Rekrutacja</a>
-            <a href="https://polskiemc.pl/tworca">Twórca</a>
         </div>
 
         <div class="nav-right">
+            <a href="https://polskiemc.pl/" class="nav-ip nav-tierlist">GŁÓWNA</a>
+            <a href="#login" class="nav-login" id="authOpenButton" role="button" aria-haspopup="dialog" aria-controls="authScreen">ZALOGUJ SIĘ</a>
 
-            <a href="https://polskiemc.pl/tierlista/tierlista"
-               class="nav-ip nav-tierlist">
-                TIERLISTA
-            </a>
-
-            <a href="https://mapa.polskiemc.pl"
-               rel="noopener noreferrer"
-               class="nav-social nav-map"
-               title="Mapa Earth"
-               aria-label="Mapa Earth">
-
-                <img src="../images/mapa.webp" alt="earth">
-
-            </a>
-
-            <a href="https://dc.gg/polskiemc"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="nav-discord"
-               title="Discord"
-               aria-label="Discord POLSKIEMC.PL">
-
+            <a href="https://dc.gg/pl-tier" target="_blank" rel="noopener noreferrer"
+               class="nav-discord" title="Discord" aria-label="Discord POLSKIEMC.PL">
                 <img src="../images/dc2.png" alt="Discord">
-
             </a>
-
         </div>
-
     </div>
-
 </nav>
 
 
-<!-- =====================================================
-     GŁÓWNA SEKCJA
-===================================================== -->
+<!-- HERO -->
+<header class="tier-hero">
 
+    <div class="tier-hero-glow"></div>
+
+    <div class="tier-hero-content">
+
+        <h1><span>TIER</span>LISTA</h1>
+
+        <p>
+            Sprawdź najlepszych graczy i ich poziom umiejętności
+            w poszczególnych trybach PvP.
+        </p>
+
+    </div>
+
+</header>
+
+
+<!-- RANKING -->
 <main class="tier-section">
 
-    <div class="tier-unavailable scroll-animation">
+    <div class="tier-panel scroll-animation">
 
-        <div class="unavailable-icon">
+        <div class="tier-panel-header">
+            <div>
+                <h2 id="rankingTitle">OGÓLNE</h2>
+                <p id="rankingDescription">Łączna liczba punktów ze wszystkich trybów.</p>
+            </div>
+        </div>
 
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+        <!-- KATEGORIE -->
+        <div class="category-wrapper">
 
-                <circle cx="12" cy="12" r="9"></circle>
+            <div class="category-heading">
+                <span>KATEGORIE</span>
+                <span>WYBIERZ TRYB</span>
+            </div>
 
-                <path d="M12 7v5"></path>
-
-                <circle cx="12" cy="16" r=".7"
-                        fill="currentColor"
-                        stroke="none"></circle>
-
-            </svg>
+            <div class="category-buttons" id="categoryButtons">
+                <button type="button" class="category-btn active" aria-pressed="true" data-category="main" style="--c:#fbbf24"><svg class="category-svg" data-icon="main" viewBox="0 0 24 24" aria-hidden="true"></svg><span>OGÓLNE</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="mace" style="--c:#fb923c"><svg class="category-svg" data-icon="mace" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Mace</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="breach-swap" style="--c:#38bdf8"><svg class="category-svg" data-icon="breach-swap" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Breach Swap</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="rocket-mace" style="--c:#f87171"><svg class="category-svg" data-icon="rocket-mace" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Rocket Mace</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="spear-mace" style="--c:#a3e635"><svg class="category-svg" data-icon="spear-mace" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Spear Mace</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="sword" style="--c:#94a3b8"><svg class="category-svg" data-icon="sword" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Sword</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="axe" style="--c:#f59e0b"><svg class="category-svg" data-icon="axe" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Axe</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="uhc" style="--c:#facc15"><svg class="category-svg" data-icon="uhc" viewBox="0 0 24 24" aria-hidden="true"></svg><span>UHC</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="pot" style="--c:#a78bfa"><svg class="category-svg" data-icon="pot" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Pot</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="crystal" style="--c:#e879f9"><svg class="category-svg" data-icon="crystal" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Crystal</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="minecart" style="--c:#9ca3af"><svg class="category-svg" data-icon="minecart" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Minecart</span></button>
+                <button type="button" class="category-btn" aria-pressed="false" data-category="diamond-smp" style="--c:#22d3ee"><svg class="category-svg" data-icon="diamond-smp" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Diamond SMP</span></button>
+            </div>
 
         </div>
 
-        <h2>FUNKCJA NIEDOSTĘPNA</h2>
+        <!-- WYSZUKIWANIE -->
+        <div class="tier-toolbar">
 
-        <p>
-            Tierlista POLSKIEMC.PL jest obecnie w przygotowaniu.
-            Pracujemy nad systemem rankingowym, który pozwoli
-            oceniać umiejętności graczy w poszczególnych trybach PvP.
-        </p>
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input type="text" id="playerSearch" placeholder="Wyszukaj gracza..." autocomplete="off">
+            </div>
+        </div>
 
-        <span class="unavailable-status">
-            WKRÓTCE
-        </span>
+        <!-- TABELA -->
+        <div class="tier-table-wrapper">
+
+            <table class="tier-table">
+                <thead>
+                    <tr>
+                        <th class="position-column">MIEJSCE</th>
+                        <th>GRACZ</th>
+                        <th>PUNKTY</th>
+                        <th id="tierColumnHeading">AKTYWNE TRYBY</th>
+                    </tr>
+                </thead>
+                <tbody id="rankingBody"></tbody>
+            </table>
+
+            <div class="no-players" id="noPlayers" hidden>
+                <span>⌕</span>
+                <h3>Nie znaleziono graczy</h3>
+                <p>Spróbuj zmienić wyszukiwaną frazę.</p>
+            </div>
+
+        </div>
+
+        <!-- PAGINACJA -->
+        <div class="tier-pagination" id="pagination">
+            <button id="previousPage" class="page-arrow" aria-label="Poprzednia strona">‹</button>
+            <div class="page-numbers" id="pageNumbers"></div>
+            <button id="nextPage" class="page-arrow" aria-label="Następna strona">›</button>
+            <span class="page-info" id="pageInfo">Strona 1 z 1</span>
+        </div>
+
+        <!-- INFORMACJE -->
+        <div class="tier-disclaimer">
+            <span class="disclaimer-icon">ⓘ</span>
+            <p>
+                Punkty przyznawane są na podstawie osiągniętego tieru.
+                Ranking GŁÓWNY sumuje punkty ze wszystkich kategorii.
+            </p>
+        </div>
 
     </div>
 
 </main>
 
 
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
+<!-- FOOTER -->
 <footer>
-
     <div class="container footer-container">
 
         <div class="footer-buttons footer-left">
-
-            <a href="https://www.youtube.com/@p0lak-official1"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="footer-button youtube-button">
-
+            <a href="https://www.youtube.com/@p0lak-official1" target="_blank" rel="noopener noreferrer" class="footer-button youtube-button">
                 <span>▶</span> YOUTUBE
-
             </a>
-
-            <a href="https://dc.gg/polskiemc"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="footer-button discord-footer-button">
-
+            <a href="https://dc.gg/polskiemc" target="_blank" rel="noopener noreferrer" class="footer-button discord-footer-button">
                 <span>◉</span> DISCORD
-
             </a>
-
         </div>
-
 
         <div class="footer-center">
-
-            <div class="footer-logo">
-                <span>POLSKIE</span>MC.PL
-            </div>
-
-            <p>
-                © 2026 POLSKIEMC.PL — Wszelkie prawa zastrzeżone
-            </p>
-
+            <div class="footer-logo"><span>POLSKIE</span>MC.PL</div>
+            <p>© 2026 POLSKIEMC.PL — Wszelkie prawa zastrzeżone</p>
             <div class="footer-note">
-
                 Serwer POLSKIEMC.PL nie jest w żaden sposób
                 powiązany z firmą Mojang Studios oraz Microsoft Studios.
-
             </div>
-
         </div>
 
-
         <div class="footer-buttons footer-right">
-
-            <a href="https://www.tiktok.com/@p0lak_yt"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="footer-button tiktok-button">
-
+            <a href="https://www.tiktok.com/@p0lak_yt" target="_blank" rel="noopener noreferrer" class="footer-button tiktok-button">
                 <span>♪</span> TIKTOK
-
             </a>
-
-            <a href="https://mapa.polskiemc.pl"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="footer-button map-footer-button">
-
+            <a href="https://mapa.polskiemc.pl" target="_blank" rel="noopener noreferrer" class="footer-button map-footer-button">
                 <span>🌍</span> MAPA EARTH
-
             </a>
-
         </div>
 
     </div>
-
 </footer>
 
 
-<!-- =====================================================
-     DOLNA NAWIGACJA MOBILE — LIQUID GLASS
-===================================================== -->
-
-<nav class="mobile-glass-nav"
-     id="mobileGlassNav"
-     aria-label="Nawigacja mobilna">
+<!-- DOLNA NAWIGACJA MOBILE — LIQUID GLASS -->
+<nav class="mobile-glass-nav" id="mobileGlassNav" aria-label="Nawigacja mobilna">
 
     <div class="glass-indicator" id="glassIndicator"></div>
 
-
-    <a href="https://polskiemc.pl/" class="glass-item">
-
-        <span class="glass-icon">
-
-            <svg viewBox="0 0 24 24">
-                <path d="M3 11l9-8 9 8"></path>
-                <path d="M5 10v10h5v-6h4v6h5V10"></path>
-            </svg>
-
-        </span>
-
-        <span class="glass-label">Główna</span>
-
+    <a href="https://polskiemc.pl/tierlista/tierlista" class="glass-item">
+        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
+        <span class="glass-label">Tierlista</span>
     </a>
 
-
-    <a href="https://polskiemc.pl/sklep/sklep" class="glass-item">
-
-        <span class="glass-icon">
-
-            <svg viewBox="0 0 24 24">
-                <circle cx="9" cy="20" r="1.5"></circle>
-                <circle cx="18" cy="20" r="1.5"></circle>
-                <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21 7H6"></path>
-            </svg>
-
-        </span>
-
-        <span class="glass-label">Sklep</span>
-
+    <a href="profile.html" class="glass-item">
+        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg></span>
+        <span class="glass-label">Profil</span>
     </a>
-
 
     <a href="https://polskiemc.pl/regulamin" class="glass-item">
-
-        <span class="glass-icon">
-
-            <svg viewBox="0 0 24 24">
-                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
-                <path d="M14 3v5h5"></path>
-                <path d="M9 13h6M9 17h6"></path>
-            </svg>
-
-        </span>
-
+        <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>
         <span class="glass-label">Regulamin</span>
-
     </a>
-
 
     <a href="https://polskiemc.pl/rekrutacja" class="glass-item">
-
-        <span class="glass-icon">
-
-            <svg viewBox="0 0 24 24">
-                <circle cx="9" cy="8" r="3.5"></circle>
-                <path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path>
-                <path d="M19 8v6M16 11h6"></path>
-            </svg>
-
-        </span>
-
+        <span class="glass-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg></span>
         <span class="glass-label">Rekrutacja</span>
-
     </a>
 
-
-    <a href="https://polskiemc.pl/tworca" class="glass-item">
-
-        <span class="glass-icon">
-
-            <svg viewBox="0 0 24 24">
-                <rect x="3" y="5" width="18" height="14" rx="3"></rect>
-                <path d="M10 9.5v5l4.5-2.5z"></path>
-            </svg>
-
-        </span>
-
-        <span class="glass-label">Twórca</span>
-
-    </a>
+    <button type="button" class="glass-item glass-auth-trigger" aria-label="Zaloguj się">
+        <span class="glass-icon"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg></span>
+        <span class="glass-label">Konto</span>
+    </button>
 
 </nav>
 
 
-<!-- =====================================================
-     ANIMACJA POJAWIANIA
-===================================================== -->
-
 <script>
 
-(() => {
+/* ===== NOWOCZESNE IKONY SVG KATEGORII ===== */
+const CATEGORY_ICONS = {
+    main: `<path d="M8 4h8v3a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a4 4 0 0 0 4 4M16 6h3v1a4 4 0 0 1-4 4M12 11v5M8 20h8M10 16h4"/>`,
+    mace: `<path d="m8 4 8 8M6 3l3-1 4 4-1 3-3 1-4-4 1-3Z"/><path d="m13 11 7 7M17 15l-3 3"/>`,
+    "breach-swap": `<path d="M4 8h13l-3-3M20 16H7l3 3"/><path d="M17 5l3 3-3 3M7 13l-3 3 3 3"/>`,
+    "rocket-mace": `<path d="M12 3c3 2 5 5 5 9l-5 5-5-5c0-4 2-7 5-9Z"/><path d="m9 17-2 4 5-2 5 2-2-4M12 7v4M10 9h4"/>`,
+    "spear-mace": `<path d="m12 2 5 7-5 4-5-4 5-7Z"/><path d="M12 13v9M9 18h6"/>`,
+    sword: `<path d="m5 19 2-5L17 4l3-1-1 3L8 17l-3 2Z"/><path d="m6 13 5 5M4 20l3-3"/>`,
+    axe: `<path d="M12 3v18M12 5c3-2 7-1 9 2-1 4-4 6-9 5M12 5C9 3 5 4 3 7c1 4 4 6 9 5"/>`,
+    uhc: `<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>`,
+    pot: `<path d="M9 3h6M10 3v4l-4 4v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7l-4-4V3"/><path d="M7 12h10M10 15h.01M14 17h.01"/>`,
+    crystal: `<path d="m12 2 8 8-8 12L4 10l8-8Z"/><path d="m4 10 16 0M12 2v20M8 10l4 12 4-12"/>`,
+    minecart: `<path d="M4 7h16l-2 10H6L4 7Z"/><path d="M8 17v2M16 17v2M8 21h.01M16 21h.01M8 4h8"/>`,
+    "diamond-smp": `<path d="m12 2 8 7-8 13L4 9l8-7Z"/><path d="M4 9h16M8 9l4 13 4-13M8 4l4 5 4-5"/>`
+};
 
-    const elements = document.querySelectorAll(".scroll-animation");
+document.querySelectorAll("[data-icon]").forEach(svg => {
+    const icon = CATEGORY_ICONS[svg.dataset.icon];
+    if (icon) {
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.8");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.innerHTML = icon;
+    }
+});
 
-    if ("IntersectionObserver" in window) {
+/* =====================================================
+   POLSKIEMC.PL — TIERLISTA
+===================================================== */
 
-        const observer = new IntersectionObserver(entries => {
+const categories = [
+    { id: "mace", name: "Mace" },
+    { id: "breach-swap", name: "Breach Swap" },
+    { id: "rocket-mace", name: "Rocket Mace" },
+    { id: "spear-mace", name: "Spear Mace" },
+    { id: "sword", name: "Sword" },
+    { id: "axe", name: "Axe" },
+    { id: "uhc", name: "UHC" },
+    { id: "pot", name: "Pot" },
+    { id: "crystal", name: "Crystal" },
+    { id: "minecart", name: "Minecart" },
+    { id: "diamond-smp", name: "Diamond SMP" }
+];
 
-            entries.forEach(entry => {
+const tiers = [
+    { name: "LT6", points: 1 },
+    { name: "HT6", points: 2 },
+    { name: "LT5", points: 3 },
+    { name: "HT5", points: 4 },
+    { name: "LT4", points: 5 },
+    { name: "HT4", points: 6 },
+    { name: "LT3", points: 7 },
+    { name: "HT3", points: 8 },
+    { name: "LT2", points: 9 },
+    { name: "HT2", points: 10 },
+    { name: "LT1", points: 11 },
+    { name: "HT1", points: 12 }
+];
 
-                if (entry.isIntersecting) {
+const playersPerPage = 20;
 
-                    entry.target.classList.add("visible");
-                    observer.unobserve(entry.target);
+let selectedCategory = "main";
+let currentPage = 1;
 
-                }
+const rankingBody = document.getElementById("rankingBody");
+const playerSearch = document.getElementById("playerSearch");
+const rankingTitle = document.getElementById("rankingTitle");
+const rankingDescription = document.getElementById("rankingDescription");
+const tierColumnHeading = document.getElementById("tierColumnHeading");
+const noPlayers = document.getElementById("noPlayers");
+const previousPage = document.getElementById("previousPage");
+const nextPage = document.getElementById("nextPage");
+const pageNumbers = document.getElementById("pageNumbers");
+const pageInfo = document.getElementById("pageInfo");
 
-            });
+/* =====================================================
+   PRZYKŁADOWE DANE
+   Podmień później na prawdziwe dane z API / bazy.
+===================================================== */
 
-        }, { threshold: 0.05 });
+const exampleNames = [
+    "P0lak", "Notch", "Dream", "Technoblade", "Fruitberries",
+    "Sapnap", "ClownPierce", "Purpled", "Astel", "Rekrap2",
+    "Krytyczny", "EnderMan", "PvP_Master", "xNinja", "Koxu",
+    "Steve", "Alex", "Herobrine", "Shadow", "Blaze",
+    "Dragon", "Frost", "Legend", "Warrior", "Hunter",
+    "PolskiGracz", "MistrzPvP", "Netherite", "CrystalKing",
+    "MaceGod", "SwordMain", "AxePlayer", "Void", "Storm",
+    "Darkness", "Lightning", "Phantom", "Gladiator",
+    "Destroyer", "Champion", "Titan", "Reaper", "Vortex",
+    "Inferno", "Sniper", "Ravager", "Warden", "Wither",
+    "EnderKing", "PvPPro"
+];
 
-        elements.forEach(element => observer.observe(element));
+function randomTier() {
+    if (Math.random() < 0.28) return null;
+    return tiers[Math.floor(Math.random() * tiers.length)].name;
+}
 
-    } else {
+function createExamplePlayers() {
+    const list = [];
 
-        elements.forEach(element => {
-            element.classList.add("visible");
+    for (let i = 0; i < 100; i++) {
+        const categoriesData = {};
+        categories.forEach(category => {
+            categoriesData[category.id] = randomTier();
         });
 
+        list.push({
+            name: exampleNames[i % exampleNames.length] + (i >= exampleNames.length ? i : ""),
+            categories: categoriesData
+        });
     }
 
-})();
+    return list;
+}
+
+const players = createExamplePlayers();
+
+/* =====================================================
+   SYSTEM PUNKTÓW
+===================================================== */
+
+function getTierData(tierName) {
+    if (!tierName) return null;
+    return tiers.find(tier => tier.name === tierName) || null;
+}
+
+function getPlayerPoints(player) {
+    return categories.reduce((total, category) => {
+        const tier = getTierData(player.categories[category.id]);
+        return total + (tier ? tier.points : 0);
+    }, 0);
+}
+
+function getActiveCategories(player) {
+    return categories.filter(category => Boolean(getTierData(player.categories[category.id]))).length;
+}
+
+function getCategoryPoints(player, categoryId) {
+    const tier = getTierData(player.categories[categoryId]);
+    return tier ? tier.points : 0;
+}
+
+function getTierClass(tierName) {
+    return tierName ? "tier-" + tierName.toLowerCase() : "";
+}
+
+/* =====================================================
+   WYBÓR KATEGORII
+===================================================== */
+
+function selectCategory(categoryId) {
+    selectedCategory = categoryId;
+    currentPage = 1;
+
+    playerSearch.value = "";
+
+    document.querySelectorAll(".category-btn").forEach(button => {
+        const isActive = button.dataset.category === categoryId;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    if (categoryId === "main") {
+        rankingTitle.textContent = "OGÓLNE";
+        rankingDescription.textContent = "Łączna liczba punktów ze wszystkich trybów.";
+        tierColumnHeading.textContent = "AKTYWNE TRYBY";
+    } else {
+        const category = categories.find(item => item.id === categoryId);
+        rankingTitle.textContent = category.name;
+        rankingDescription.textContent = "Ranking graczy w kategorii " + category.name + ".";
+        tierColumnHeading.textContent = "TIER";
+    }
+
+    renderRanking();
+}
+
+document.querySelectorAll(".category-btn").forEach(button => {
+    button.addEventListener("click", () => selectCategory(button.dataset.category));
+});
+
+/* =====================================================
+   FILTROWANIE
+===================================================== */
+
+function getVisiblePlayers() {
+    const search = playerSearch.value.trim().toLowerCase();
+
+    const result = players.filter(player => {
+        const matchesSearch = player.name.toLowerCase().includes(search);
+
+        if (selectedCategory === "main") return matchesSearch;
+
+        return matchesSearch && Boolean(getTierData(player.categories[selectedCategory]));
+    });
+
+    result.sort((a, b) => {
+        const pointsA = selectedCategory === "main" ? getPlayerPoints(a) : getCategoryPoints(a, selectedCategory);
+        const pointsB = selectedCategory === "main" ? getPlayerPoints(b) : getCategoryPoints(b, selectedCategory);
+
+        if (pointsA !== pointsB) return pointsB - pointsA;
+
+        return a.name.localeCompare(b.name);
+    });
+
+    return result;
+}
+
+/* =====================================================
+   WYŚWIETLANIE TABELI
+===================================================== */
+
+function escapeHTML(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
+    return String(value).replace(/[&<>"']/g, character => entities[character]);
+}
+
+function createTierBadge(tierName) {
+    if (!tierName) return '<span class="no-tier">BRAK</span>';
+    return `<span class="tier-badge ${getTierClass(tierName)}">${tierName}</span>`;
+}
+
+function createPlayerRow(player, position) {
+    const points = selectedCategory === "main"
+        ? getPlayerPoints(player)
+        : getCategoryPoints(player, selectedCategory);
+
+    const lastColumn = selectedCategory === "main"
+        ? `<span class="active-categories">${getActiveCategories(player)}<span>/ ${categories.length}</span></span>`
+        : createTierBadge(player.categories[selectedCategory]);
+
+    let positionClass = "";
+    if (position === 1) positionClass = "rank-first";
+    if (position === 2) positionClass = "rank-second";
+    if (position === 3) positionClass = "rank-third";
+
+    const avatarUrl = "https://mc-heads.net/avatar/" + encodeURIComponent(player.name) + "/48";
+
+    return `
+        <tr>
+            <td class="position-cell"><span class="rank-number ${positionClass}">${position}</span></td>
+            <td>
+                <div class="player-cell">
+                    <img src="${avatarUrl}" alt="" class="player-avatar" loading="lazy" onerror="this.style.visibility='hidden'">
+                    <span class="player-name">${escapeHTML(player.name)}</span>
+                </div>
+            </td>
+            <td><span class="player-points">${points}<small>PKT</small></span></td>
+            <td>${lastColumn}</td>
+        </tr>
+    `;
+}
+
+/* =====================================================
+   PAGINACJA
+===================================================== */
+
+function renderPagination(totalPages) {
+    pageNumbers.innerHTML = "";
+
+    previousPage.disabled = currentPage <= 1;
+    nextPage.disabled = currentPage >= totalPages;
+
+    for (let page = 1; page <= totalPages; page++) {
+        const button = document.createElement("button");
+        button.className = "page-number";
+        button.textContent = page;
+        if (page === currentPage) button.classList.add("active");
+
+        button.addEventListener("click", () => {
+            currentPage = page;
+            renderRanking();
+        });
+
+        pageNumbers.appendChild(button);
+    }
+
+    pageInfo.textContent = `Strona ${currentPage} z ${totalPages}`;
+}
+
+previousPage.addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        renderRanking();
+    }
+});
+
+nextPage.addEventListener("click", () => {
+    const totalPages = Math.max(1, Math.ceil(getVisiblePlayers().length / playersPerPage));
+
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderRanking();
+    }
+});
+
+/* =====================================================
+   GŁÓWNE RENDEROWANIE
+===================================================== */
+
+function renderRanking() {
+    const visiblePlayers = getVisiblePlayers();
+    const totalPages = Math.max(1, Math.ceil(visiblePlayers.length / playersPerPage));
+
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * playersPerPage;
+    const pagePlayers = visiblePlayers.slice(start, start + playersPerPage);
+
+    rankingBody.innerHTML = pagePlayers
+        .map((player, index) => createPlayerRow(player, start + index + 1))
+        .join("");
+
+    noPlayers.hidden = visiblePlayers.length !== 0;
+
+    document.querySelector(".tier-table").style.display = visiblePlayers.length === 0 ? "none" : "table";
+    document.getElementById("pagination").style.display = visiblePlayers.length === 0 ? "none" : "flex";
+
+    renderPagination(totalPages);
+}
+
+playerSearch.addEventListener("input", () => {
+    currentPage = 1;
+    renderRanking();
+});
+
+/* =====================================================
+   ANIMACJA POJAWIANIA PANELU
+===================================================== */
+
+const animatedElements = document.querySelectorAll(".scroll-animation");
+
+if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.05 });
+
+    animatedElements.forEach(el => observer.observe(el));
+} else {
+    animatedElements.forEach(el => el.classList.add("visible"));
+}
+
+/* START */
+renderRanking();
 
 </script>
 
-
-<!-- =====================================================
-     LIQUID GLASS NAV — FIZYKA SPRĘŻYNY
-===================================================== -->
-
 <script>
-
+/* =====================================================
+   LIQUID GLASS NAV — fizyka sprężyny
+===================================================== */
 (() => {
-
     const nav = document.getElementById("mobileGlassNav");
     const ind = document.getElementById("glassIndicator");
-
     if (!nav || !ind) return;
 
     const items = [...nav.querySelectorAll(".glass-item")];
-
     if (!items.length) return;
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let xs = [];
-    let w = 0;
+    let xs = [], w = 0;
+    let x = 0, v = 0, target = 0;
+    let pressed = 0, dragging = false, moved = false;
+    let startX = 0, pid = null, suppressClick = false;
+    let raf = 0, last = 0, navigating = false;
 
-    let x = 0;
-    let v = 0;
-    let target = 0;
-
-    let pressed = 0;
-    let dragging = false;
-    let moved = false;
-
-    let startX = 0;
-    let pid = null;
-
-    let suppressClick = false;
-    let raf = 0;
-    let last = 0;
-    let navigating = false;
-
-
-    const clean = p =>
-        p.replace(/index\.html$/, "")
-         .replace(/\.html$/, "")
-         .replace(/\/+$/, "") || "/";
-
+    /* strona, na której jesteśmy */
+    const clean = p => p.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "") || "/";
     const here = clean(location.pathname);
-
-    let pageIndex = items.findIndex(a =>
-        clean(new URL(a.href, location.href).pathname) === here
-    );
-
+    const isAuthTrigger = el => el.classList.contains("glass-auth-trigger");
+    let pageIndex = items.findIndex(a => !isAuthTrigger(a) && clean(new URL(a.href, location.href).pathname) === here);
     let active = -1;
 
-
     function measure() {
-
         const nr = nav.getBoundingClientRect();
-
-        xs = items.map(i =>
-            i.getBoundingClientRect().left - nr.left
-        );
-
+        xs = items.map(i => i.getBoundingClientRect().left - nr.left);
         w = items[0].getBoundingClientRect().width;
-
         ind.style.width = w + "px";
-
     }
-
 
     function setActive(i) {
-
         if (i === active) return;
-
         active = i;
-
         items.forEach((el, n) => {
-
             el.classList.toggle("active", n === i);
-
-            if (n === i) {
-                el.setAttribute("aria-current", "page");
-            } else {
-                el.removeAttribute("aria-current");
-            }
-
+            if (n === i) el.setAttribute("aria-current", "page");
+            else el.removeAttribute("aria-current");
         });
-
     }
-
 
     function nearest(px) {
-
         const rel = px - nav.getBoundingClientRect().left;
-
-        let best = 0;
-        let d = Infinity;
-
+        let best = 0, d = Infinity;
         items.forEach((_, i) => {
-
             const dist = Math.abs(rel - (xs[i] + w / 2));
-
-            if (dist < d) {
-                d = dist;
-                best = i;
-            }
-
+            if (dist < d) { d = dist; best = i; }
         });
-
         return best;
-
     }
-
 
     function render() {
-
         const s = Math.min(Math.abs(v) / 1800, 0.4);
-
         const sx = 1 + s + pressed * 0.07;
         const sy = 1 - s * 0.4 + pressed * 0.07;
-
-        ind.style.transform =
-            `translate3d(${x}px,0,0) scale(${sx},${sy})`;
-
+        ind.style.transform = `translate3d(${x}px,0,0) scale(${sx},${sy})`;
     }
 
-
     function tick(t) {
-
         const dt = Math.min((t - last) / 1000 || 0.016, 0.032);
-
         last = t;
 
         const k = dragging ? 520 : 230;
@@ -835,266 +865,475 @@
 
         v += (-k * (x - target) - c * v) * dt;
         x += v * dt;
-
-        pressed += (
-            (dragging ? 1 : 0) - pressed
-        ) * Math.min(1, dt * 14);
+        pressed += ((dragging ? 1 : 0) - pressed) * Math.min(1, dt * 14);
 
         render();
 
-        const settled =
-            Math.abs(v) < 2 &&
-            Math.abs(x - target) < 0.1 &&
-            Math.abs(pressed - (dragging ? 1 : 0)) < 0.01;
-
+        const settled = Math.abs(v) < 2 && Math.abs(x - target) < 0.1 && Math.abs(pressed - (dragging ? 1 : 0)) < 0.01;
         if (settled && !dragging) {
-
-            x = target;
-            v = 0;
-            pressed = 0;
-
-            render();
-
-            raf = 0;
-
+            x = target; v = 0; pressed = 0; render(); raf = 0;
             return;
-
         }
-
         raf = requestAnimationFrame(tick);
-
     }
-
 
     function run() {
-
-        if (!raf) {
-
-            last = performance.now();
-
-            raf = requestAnimationFrame(tick);
-
-        }
-
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     }
-
 
     function snapTo(i, instant) {
-
         target = xs[i];
-
-        if (instant || reduce) {
-
-            x = target;
-            v = 0;
-            pressed = 0;
-
-            render();
-
-        } else {
-
-            run();
-
-        }
-
+        if (instant || reduce) { x = target; v = 0; pressed = 0; render(); }
+        else run();
     }
-
 
     function go(i) {
-
         ind.style.opacity = "1";
-
         setActive(i);
         snapTo(i);
-
+        if (isAuthTrigger(items[i])) {
+            document.getElementById("authOpenButton")?.click();
+            return;
+        }
         if (i === pageIndex || navigating) return;
-
         navigating = true;
-
-        setTimeout(() => {
-
-            location.assign(items[i].href);
-
-        }, reduce ? 0 : 300);
-
+        setTimeout(() => location.assign(items[i].href), reduce ? 0 : 300);
     }
 
-
-    /* KLIKNIĘCIA */
-
     items.forEach((el, i) => {
-
         el.addEventListener("click", e => {
-
             e.preventDefault();
-
-            if (suppressClick) {
-
-                suppressClick = false;
-                return;
-
-            }
-
+            if (suppressClick) { suppressClick = false; return; }
             go(i);
-
         });
-
     });
-
-
-    /* PRZECIĄGANIE */
 
     nav.addEventListener("pointerdown", e => {
-
         if (e.pointerType === "mouse" && e.button !== 0) return;
-
         ind.style.opacity = "1";
-
         pid = e.pointerId;
         startX = e.clientX;
-
         moved = false;
         dragging = false;
-
         pressed = 0.0001;
-
         run();
-
     });
 
-
     nav.addEventListener("pointermove", e => {
-
         if (e.pointerId !== pid) return;
 
         if (!moved && Math.abs(e.clientX - startX) > 6) {
-
             moved = true;
             dragging = true;
-
-            try {
-                nav.setPointerCapture(pid);
-            } catch (_) {}
-
+            try { nav.setPointerCapture(pid); } catch (_) {}
         }
-
         if (!moved) return;
 
         const nr = nav.getBoundingClientRect();
-
-        target = Math.max(
-            xs[0],
-            Math.min(
-                xs[xs.length - 1],
-                e.clientX - nr.left - w / 2
-            )
-        );
+        target = Math.max(xs[0], Math.min(xs[xs.length - 1], e.clientX - nr.left - w / 2));
 
         setActive(nearest(e.clientX));
-
         run();
-
     });
-
 
     nav.addEventListener("pointerup", e => {
-
         if (e.pointerId !== pid) return;
-
         const wasDragged = moved;
-
-        pid = null;
-        dragging = false;
-        moved = false;
+        pid = null; dragging = false; moved = false;
 
         if (wasDragged) {
-
             suppressClick = true;
-
-            setTimeout(() => {
-                suppressClick = false;
-            }, 50);
-
+            setTimeout(() => { suppressClick = false; }, 50);
             go(nearest(e.clientX));
-
         } else {
-
             run();
-
         }
-
     });
-
 
     nav.addEventListener("pointercancel", e => {
-
         if (e.pointerId !== pid) return;
-
-        pid = null;
-        dragging = false;
-        moved = false;
-
+        pid = null; dragging = false; moved = false;
         setActive(pageIndex);
-
-        if (pageIndex < 0) {
-
-            ind.style.opacity = "0";
-
-        } else {
-
-            snapTo(pageIndex);
-
-        }
-
+        if (pageIndex < 0) ind.style.opacity = "0";
+        else snapTo(pageIndex);
     });
-
-
-    /* START I RESIZE */
 
     function init() {
-
         measure();
-
         setActive(pageIndex);
-
         if (pageIndex < 0) {
-
             ind.style.opacity = "0";
-
             snapTo(0, true);
-
         } else {
-
             ind.style.opacity = "1";
-
             snapTo(pageIndex, true);
-
         }
-
     }
-
 
     init();
-
     window.addEventListener("load", init);
     window.addEventListener("resize", init);
+    window.addEventListener("pageshow", e => { navigating = false; if (e.persisted) init(); });
+    if ("ResizeObserver" in window) new ResizeObserver(init).observe(nav);
+})();
+</script>
 
-    window.addEventListener("pageshow", e => {
 
-        navigating = false;
+<script>
+/* =====================================================
+   POLSKIEMC.PL — LOGOWANIE PIN + SESJA + MENU KONTA
+   Weryfikacja PIN-u odbywa się wyłącznie po stronie API.
+===================================================== */
+(() => {
+    "use strict";
 
-        if (e.persisted) init();
+    const API_BASE = "https://auth.polskiemc.pl";
+    const API = {
+        session: `${API_BASE}/auth/session`,
+        verifyPin: `${API_BASE}/auth/pin/verify`,
+        logout: `${API_BASE}/auth/session/logout`
+    };
 
-    });
+    const screen = document.getElementById("authScreen");
+    const openButton = document.getElementById("authOpenButton");
+    const mobileAuthButton = document.querySelector(".glass-auth-trigger");
+    const backButton = document.getElementById("authBackButton");
+    const form = document.getElementById("pinLoginForm");
+    const pinInput = document.getElementById("pinInput");
+    const submitButton = document.getElementById("pinSubmitButton");
+    const message = document.getElementById("authMessage");
+    const sessionPanel = document.getElementById("authSessionPanel");
+    const sessionPlayer = document.getElementById("authSessionPlayer");
+    const continueButton = document.getElementById("authContinueButton");
 
-    if ("ResizeObserver" in window) {
+    const accountMenu = document.getElementById("accountMenu");
+    const accountMenuMain = document.getElementById("accountMenuMain");
+    const accountMenuPlayer = document.getElementById("accountMenuPlayer");
+    const logoutButton = document.getElementById("accountLogoutButton");
 
-        new ResizeObserver(init).observe(nav);
+    if (!screen || !openButton || !form || !pinInput || !accountMenu || !logoutButton) return;
 
+    let session = null;
+    let sessionChecked = false;
+    let submitting = false;
+    let previousFocus = null;
+    let menuTrigger = null;
+
+    function setMessage(text, kind = "") {
+        message.textContent = text;
+        message.dataset.kind = kind;
     }
 
-})();
+    function setBusy(busy) {
+        submitting = busy;
+        submitButton.disabled = busy;
+        logoutButton.disabled = busy;
+        if (continueButton) continueButton.disabled = busy;
+        submitButton.classList.toggle("is-loading", busy);
+        submitButton.querySelector(".auth-submit-label").textContent = busy ? "SPRAWDZANIE..." : "ZALOGUJ SIĘ";
+    }
 
+    function isLoggedIn() {
+        return Boolean(session && session.authenticated === true && session.player && typeof session.player.name === "string" && session.player.name.length > 0);
+    }
+
+    function setTriggerAccessibility(trigger, loggedIn) {
+        if (!trigger) return;
+        trigger.setAttribute("aria-label", loggedIn
+            ? "Zalogowano jako " + session.player.name + ". Otwórz menu konta."
+            : "Zaloguj się");
+        trigger.setAttribute("aria-haspopup", loggedIn ? "menu" : "dialog");
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-controls", loggedIn ? "accountMenu" : "authScreen");
+    }
+
+    function renderSession() {
+        const loggedIn = isLoggedIn();
+        sessionPanel.hidden = !loggedIn;
+        form.hidden = loggedIn;
+        document.querySelector(".auth-divider").hidden = loggedIn;
+        document.querySelector(".auth-alternative").hidden = loggedIn;
+        sessionPlayer.textContent = loggedIn ? session.player.name : "—";
+        accountMenuPlayer.textContent = loggedIn ? session.player.name : "—";
+
+        openButton.classList.toggle("nav-login--logged-in", loggedIn);
+        if (loggedIn) {
+            const playerName = session.player.name;
+            const existingAvatar = openButton.querySelector(".nav-login-avatar");
+
+            // Główka Minecraft gracza; przy problemie z pobraniem skina użyj Steve'a.
+            if (!existingAvatar || existingAvatar.dataset.playerName !== playerName) {
+                const avatar = document.createElement("img");
+                avatar.className = "nav-login-avatar";
+                avatar.alt = "";
+                avatar.setAttribute("aria-hidden", "true");
+                avatar.decoding = "async";
+                avatar.loading = "eager";
+                avatar.referrerPolicy = "no-referrer";
+                avatar.dataset.playerName = playerName;
+                avatar.src = "https://mc-heads.net/avatar/" + encodeURIComponent(playerName) + "/64";
+                avatar.addEventListener("error", () => {
+                    if (avatar.dataset.fallbackApplied !== "true") {
+                        avatar.dataset.fallbackApplied = "true";
+                        avatar.src = "https://mc-heads.net/avatar/Steve/64";
+                    } else {
+                        avatar.remove();
+                    }
+                });
+                openButton.replaceChildren(avatar);
+            }
+            openButton.title = "Konto: " + playerName;
+        } else {
+            closeAccountMenu();
+            openButton.textContent = "ZALOGUJ SIĘ";
+            openButton.removeAttribute("title");
+        }
+
+        setTriggerAccessibility(openButton, loggedIn);
+        setTriggerAccessibility(mobileAuthButton, loggedIn);
+    }
+
+    async function requestJson(url, options = {}) {
+        const response = await fetch(url, {
+            method: options.method || "GET",
+            credentials: "include",
+            cache: "no-store",
+            redirect: "error",
+            headers: {
+                "Accept": "application/json",
+                ...(options.body ? { "Content-Type": "application/json" } : {})
+            },
+            ...(options.body ? { body: JSON.stringify(options.body) } : {})
+        });
+
+        let data = {};
+        try { data = await response.json(); } catch (_) {}
+        if (!response.ok) {
+            const error = new Error("request_failed");
+            error.status = response.status;
+            throw error;
+        }
+        return data;
+    }
+
+    async function refreshSession() {
+        try {
+            const result = await requestJson(API.session);
+            session = result && result.authenticated === true && result.player && typeof result.player.name === "string" && result.player.name.length > 0 ? result : null;
+        } catch (_) {
+            session = null;
+        }
+        sessionChecked = true;
+        renderSession();
+        return session;
+    }
+
+    function closeAccountMenu(returnFocus = false) {
+        if (accountMenu.hidden) return;
+        accountMenu.hidden = true;
+        accountMenu.setAttribute("aria-hidden", "true");
+        accountMenu.classList.remove("is-open");
+        accountMenuMain.hidden = false;
+        if (menuTrigger) menuTrigger.setAttribute("aria-expanded", "false");
+        const trigger = menuTrigger;
+        menuTrigger = null;
+        if (returnFocus && trigger && typeof trigger.focus === "function") trigger.focus();
+    }
+
+    function positionAccountMenu(trigger) {
+        const rect = trigger.getBoundingClientRect();
+        const margin = 10;
+        const menuWidth = accountMenu.offsetWidth;
+        const menuHeight = accountMenu.offsetHeight;
+        const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+        let top = rect.bottom + 9;
+        if (top + menuHeight > window.innerHeight - 10) top = rect.top - menuHeight - 9;
+        top = Math.max(10, Math.min(top, window.innerHeight - menuHeight - 10));
+        accountMenu.style.left = `${left}px`;
+        accountMenu.style.top = `${top}px`;
+    }
+
+    function openAccountMenu(trigger) {
+        if (!isLoggedIn()) return;
+        if (!accountMenu.hidden && menuTrigger === trigger) {
+            closeAccountMenu();
+            return;
+        }
+        closeAccountMenu();
+        menuTrigger = trigger;
+        accountMenuMain.hidden = false;
+        accountMenu.hidden = false;
+        accountMenu.setAttribute("aria-hidden", "false");
+        accountMenu.style.visibility = "hidden";
+        positionAccountMenu(trigger);
+        accountMenu.style.visibility = "visible";
+        accountMenu.classList.remove("is-open");
+        requestAnimationFrame(() => accountMenu.classList.add("is-open"));
+        trigger.setAttribute("aria-expanded", "true");
+    }
+
+    async function handleAccountTrigger(event) {
+        event.preventDefault();
+        const trigger = event.currentTarget;
+        if (!sessionChecked) await refreshSession();
+        if (isLoggedIn()) openAccountMenu(trigger);
+        else openScreen();
+    }
+
+    function openScreen() {
+        closeAccountMenu();
+        previousFocus = document.activeElement;
+        screen.hidden = false;
+        screen.setAttribute("aria-hidden", "false");
+        document.body.classList.add("auth-open");
+        setMessage("");
+        refreshSession().finally(() => {
+            if (isLoggedIn()) continueButton.focus();
+            else pinInput.focus();
+        });
+    }
+
+    function closeScreen() {
+        screen.hidden = true;
+        screen.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("auth-open");
+        setMessage("");
+        pinInput.value = "";
+        if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+        const glassNav = document.getElementById("mobileGlassNav");
+        if (glassNav) {
+            const links = [...glassNav.querySelectorAll(".glass-item")];
+            const cleanPath = path => path.replace(/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+            const currentPath = cleanPath(location.pathname);
+            const activeIndex = links.findIndex(el => {
+                if (el.classList.contains("glass-auth-trigger")) return false;
+                return cleanPath(new URL(el.href, location.href).pathname) === currentPath;
+            });
+            links.forEach((el, index) => {
+                el.classList.toggle("active", index === activeIndex);
+                if (index === activeIndex) el.setAttribute("aria-current", "page");
+                else el.removeAttribute("aria-current");
+            });
+        }
+    }
+
+    openButton.addEventListener("click", handleAccountTrigger);
+    if (mobileAuthButton) mobileAuthButton.addEventListener("click", handleAccountTrigger);
+    backButton.addEventListener("click", closeScreen);
+    if (continueButton) continueButton.addEventListener("click", () => {
+        const requestedReturn = new URLSearchParams(location.search).get("return");
+        if (requestedReturn && requestedReturn.startsWith("/tierlista/") && !requestedReturn.startsWith("//")) {
+            location.assign(requestedReturn);
+            return;
+        }
+        closeScreen();
+    });
+
+    screen.addEventListener("click", event => {
+        if (event.target === screen) closeScreen();
+    });
+
+    document.addEventListener("pointerdown", event => {
+        if (accountMenu.hidden) return;
+        const clickedTrigger = event.target === openButton || openButton.contains(event.target) || (mobileAuthButton && (event.target === mobileAuthButton || mobileAuthButton.contains(event.target)));
+        if (!accountMenu.contains(event.target) && !clickedTrigger) closeAccountMenu();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        if (!screen.hidden) {
+            event.preventDefault();
+            closeScreen();
+        } else if (!accountMenu.hidden) {
+            event.preventDefault();
+            closeAccountMenu(true);
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (!accountMenu.hidden && menuTrigger) positionAccountMenu(menuTrigger);
+    });
+    window.addEventListener("scroll", () => {
+        if (!accountMenu.hidden) closeAccountMenu();
+    }, true);
+
+    pinInput.addEventListener("input", () => {
+        pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 8);
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (submitting) return;
+
+        const pin = pinInput.value.trim();
+        if (!/^\d{8}$/.test(pin)) {
+            setMessage("Wpisz poprawny, 8-cyfrowy PIN z gry.", "error");
+            pinInput.focus();
+            return;
+        }
+
+        setBusy(true);
+        setMessage("Weryfikuję kod…");
+        try {
+            const result = await requestJson(API.verifyPin, { method: "POST", body: { pin } });
+            if (!result || result.ok !== true) throw new Error("invalid_pin");
+            const verifiedSession = await refreshSession();
+            if (!verifiedSession) throw new Error("session_not_created");
+            pinInput.value = "";
+            setMessage("");
+            renderSession();
+            continueButton.focus();
+        } catch (error) {
+            pinInput.value = "";
+            if (error && error.status === 429) {
+                setMessage("Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.", "error");
+            } else if (error && error.status === 401) {
+                setMessage("PIN jest nieprawidłowy, wygasł lub został już użyty.", "error");
+            } else if (error && error.status === 403) {
+                setMessage("API odrzuciło domenę strony. Sprawdź APP_ORIGINS w Cloudflare Worker.", "error");
+            } else if (error && error.status === 404) {
+                setMessage("Nie znaleziono endpointu logowania. Sprawdź wdrożenie Cloudflare Worker.", "error");
+            } else if (error && error.status === 405) {
+                setMessage("API odrzuciło metodę żądania. Sprawdź adres endpointu i wdrożoną wersję Workera.", "error");
+            } else if (error && error.status === 503) {
+                setMessage("API nie jest w pełni skonfigurowane. Sprawdź sekrety i binding D1 w Cloudflare.", "error");
+            } else if (error && error.status) {
+                setMessage("API zwróciło błąd HTTP " + error.status + ".", "error");
+            } else {
+                setMessage("Nie można połączyć się z API. Sprawdź domenę auth.polskiemc.pl, CORS i połączenie HTTPS.", "error");
+            }
+            pinInput.focus();
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+        if (submitting) return;
+        setBusy(true);
+        try {
+            await requestJson(API.logout, { method: "POST", body: {} });
+            session = null;
+            renderSession();
+            setMessage("Wylogowano.", "success");
+            if (!screen.hidden) {
+                // Po wylogowaniu na ekranie konta wraca formularz PIN-u.
+                pinInput.focus();
+            }
+        } catch (_) {
+            setMessage("Nie udało się wylogować. Spróbuj ponownie.", "error");
+        } finally {
+            setBusy(false);
+            if (!isLoggedIn()) closeAccountMenu();
+        }
+    });
+
+    // Na starcie sprawdź sesję. Parametr login=1 otwiera okno logowania z innych podstron.
+    refreshSession().then(() => {
+        const params = new URLSearchParams(location.search);
+        if (params.get("login") === "1") openScreen();
+    });
+})();
 </script>
 
 </body>

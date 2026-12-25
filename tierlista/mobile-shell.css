@@ -1,0 +1,110 @@
+/* POLSKIEMC.PL — mobilna ramka One UI / Liquid Glass */
+.mobile-page-topbar,
+.mobile-bottom-glow { display: none; }
+
+@media (max-width: 800px) {
+  .mobile-page-topbar {
+    position: fixed;
+    z-index: 9997;
+    top: max(12px, env(safe-area-inset-top));
+    left: 13px;
+    right: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+  }
+
+  .mobile-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 39px;
+    max-width: calc(100vw - 83px);
+    padding: 0 12px;
+    border: 1px solid rgba(255,255,255,.105);
+    border-radius: 12px;
+    background: rgba(20,20,24,.76);
+    color: #e8e8ec;
+    box-shadow: 0 7px 22px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.075);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    font: 800 8px/1 'Montserrat',sans-serif;
+    letter-spacing: .55px;
+    text-decoration: none;
+    white-space: nowrap;
+    pointer-events: auto;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .mobile-home-link:hover { background: rgba(38,38,44,.88); transform: translateY(-1px); }
+  .mobile-home-link svg {
+    width: 16px; height: 16px; flex: 0 0 16px;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .mobile-discord-link {
+    display: grid;
+    place-items: center;
+    width: 41px; height: 41px; flex: 0 0 41px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 13px;
+    background: rgba(20,20,24,.78);
+    box-shadow: 0 7px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    pointer-events: auto;
+    transition: transform .2s ease, background .2s ease;
+  }
+  .mobile-discord-link:hover { transform: translateY(-1px); background: rgba(38,38,44,.9); }
+  .mobile-discord-link img { display: block; width: 23px; height: 23px; object-fit: contain; }
+
+  .mobile-bottom-glow {
+    position: fixed;
+    z-index: 9998;
+    left: -8%; right: -8%; bottom: -18px;
+    display: block;
+    height: calc(190px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    opacity: .98;
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 100%, rgba(0,0,0,.98) 0%, rgba(0,0,0,.74) 42%, rgba(0,0,0,0) 100%),
+      linear-gradient(to top, rgba(0,0,0,.84) 0%, rgba(0,0,0,.42) 48%, transparent 100%);
+    filter: blur(8px);
+    transition: opacity .32s ease, visibility .32s ease;
+  }
+
+  .mobile-glass-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    transition: transform .34s cubic-bezier(.2,.8,.2,1), opacity .28s ease !important;
+    will-change: transform, opacity;
+  }
+  .mobile-glass-nav.is-hidden {
+    transform: translate3d(0, calc(100% + 28px), 0) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .mobile-bottom-glow.is-hidden { opacity: 0; visibility: hidden; }
+
+  /* W zwykłych podstronach aktywna zakładka ma spokojne podświetlenie.
+     Strona głównej tierlisty zachowuje dotychczasową sprężynową animację wskaźnika. */
+  .mobile-glass-nav:not([data-spring="true"]) .glass-indicator { display: none !important; }
+  .mobile-glass-nav:not([data-spring="true"]) .glass-item { border-radius: 18px; }
+  .mobile-glass-nav:not([data-spring="true"]) .glass-item.active {
+    background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(214,24,65,.16));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 16px rgba(0,0,0,.14);
+  }
+
+  body.auth-open .mobile-page-topbar,
+  body.auth-open .mobile-bottom-glow { display: none !important; }
+}
+
+@media (max-width: 380px) {
+  .mobile-home-link { min-height: 36px; padding: 0 10px; font-size: 7px; }
+  .mobile-discord-link { width: 38px; height: 38px; flex-basis: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-home-link, .mobile-discord-link, .mobile-glass-nav, .mobile-bottom-glow { transition: none !important; }
+}
