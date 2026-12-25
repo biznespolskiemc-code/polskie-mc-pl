@@ -1010,7 +1010,40 @@ renderRanking();
         document.querySelector(".auth-alternative").hidden = loggedIn;
         sessionPlayer.textContent = loggedIn ? session.player.name : "—";
 
-        openButton.textContent = loggedIn ? "KONTO: " + session.player.name : "ZALOGUJ SIĘ";
+        openButton.classList.toggle("nav-login--logged-in", loggedIn);
+        if (loggedIn) {
+            const playerName = session.player.name;
+            const existingAvatar = openButton.querySelector(".nav-login-avatar");
+
+            // Po zalogowaniu zamiast szarego napisu pokazujemy główkę gracza.
+            // Jeśli nie uda się pobrać skina gracza, używamy główki Steve'a.
+            if (!existingAvatar || existingAvatar.dataset.playerName !== playerName) {
+                const avatar = document.createElement("img");
+                avatar.className = "nav-login-avatar";
+                avatar.alt = "";
+                avatar.setAttribute("aria-hidden", "true");
+                avatar.decoding = "async";
+                avatar.loading = "eager";
+                avatar.referrerPolicy = "no-referrer";
+                avatar.dataset.playerName = playerName;
+                avatar.src = "https://mc-heads.net/avatar/" + encodeURIComponent(playerName) + "/64";
+                avatar.addEventListener("error", () => {
+                    if (avatar.dataset.fallbackApplied !== "true") {
+                        avatar.dataset.fallbackApplied = "true";
+                        avatar.src = "https://mc-heads.net/avatar/Steve/64";
+                    } else {
+                        // Gdy zewnętrzny serwis jest całkowicie niedostępny,
+                        // pozostawiamy stylowany przycisk zamiast pętli błędów.
+                        avatar.remove();
+                    }
+                });
+                openButton.replaceChildren(avatar);
+            }
+            openButton.title = "Konto: " + playerName;
+        } else {
+            openButton.textContent = "ZALOGUJ SIĘ";
+            openButton.removeAttribute("title");
+        }
         openButton.setAttribute("aria-label", loggedIn
             ? "Zalogowano jako " + session.player.name + ". Otwórz konto."
             : "Zaloguj się");
