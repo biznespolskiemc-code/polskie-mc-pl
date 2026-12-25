@@ -1,0 +1,6 @@
+name: POLSKIEMC-ProfileSync
+version: 1.0.0
+main: pl.polskiemc.profilesync.ProfileSyncPlugin
+api-version: '26.2'
+author: POLSKIEMC.PL
+description: Synchronizuje nicki i UUID graczy online z katalogiem profili POLSKIEMC.PL.

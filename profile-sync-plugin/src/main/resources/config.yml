@@ -1,0 +1,9 @@
+# Endpoint profili. Komunikacja musi odbywać się przez HTTPS.
+api-url: "https://auth.polskiemc.pl/minecraft/player/sync"
+
+# Ta sama wartość co sekret PLUGIN_API_KEY w Cloudflare Worker.
+# Wstaw ją lokalnie na serwerze IceHost — nie commituj jej do GitHuba.
+plugin-api-key: "WPROWADZ_TUTAJ_PLUGIN_API_KEY"
+
+# Przy starcie synchronizuj osoby, które są już online.
+sync-online-on-start: true

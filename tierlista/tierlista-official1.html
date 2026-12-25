@@ -208,36 +208,26 @@
     </section>
 </main>
 
-<!-- MENU KONTA — pozycjonowane przy główce gracza lub zakładce Konto na telefonie -->
+<!-- MENU KONTA — Tier Test znajduje się nad Ustawieniami -->
 <div class="account-menu" id="accountMenu" role="menu" aria-label="Menu konta" aria-hidden="true" hidden>
     <div class="account-menu-main" id="accountMenuMain">
         <div class="account-menu-user">
             <span class="account-menu-eyebrow">ZALOGOWANO JAKO</span>
             <strong id="accountMenuPlayer">—</strong>
         </div>
-        <button type="button" class="account-menu-item" id="accountSettingsButton" role="menuitem">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg>
+        <a href="https://polskiemc.pl/tierlista/tiertest" class="account-menu-item" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 17.5-11-11V3h3l11 11"/><path d="m13 19 6-6m-3 3 4 4m-1-8 2-2"/></svg>
+            <span>Tier Test</span>
+        </a>
+        <a href="ustawienia.html" class="account-menu-item" id="accountSettingsButton" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.4 2.4-1.4-.6a7.6 7.6 0 0 1-1.4.8l-.3 1.5h-2.8l-.3-1.5a7.6 7.6 0 0 1-1.4-.8l-1.4.6-1.4-2.4 1.1-.9a7.4 7.4 0 0 1 0-1.6l-1.1-.9 1.4-2.4 1.4.6a7.6 7.6 0 0 1 1.4-.8l.3-1.5h2.8l.3 1.5a7.6 7.6 0 0 1 1.4.8l1.4-.6 1.4 2.4-1.1.9a7.4 7.4 0 0 1 0 1.6Z"/></svg>
             <span>Ustawienia</span>
-            <svg class="account-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
+        </a>
         <div class="account-menu-divider"></div>
         <button type="button" class="account-menu-item account-menu-logout" id="accountLogoutButton" role="menuitem">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
             <span>Wyloguj się</span>
         </button>
-    </div>
-    <div class="account-menu-settings" id="accountMenuSettings" hidden>
-        <div class="account-menu-settings-heading">
-            <button type="button" id="accountSettingsBack" aria-label="Wróć do menu konta">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg>
-            </button>
-            <strong>Ustawienia konta</strong>
-        </div>
-        <div class="account-settings-row">
-            <span>Nick Minecraft</span>
-            <strong id="accountSettingsPlayer">—</strong>
-        </div>
-        <p class="account-settings-note">Dodatkowe ustawienia konta będą dostępne tutaj w kolejnej aktualizacji.</p>
     </div>
 </div>
 
@@ -251,7 +241,7 @@
 
         <div class="menu" id="menu">
             <a href="https://polskiemc.pl/tierlista/tierlista" class="active">Tierlista</a>
-            <a href="https://polskiemc.pl/tierlista/tiertest">Tier test</a>
+            <a href="profile.html">Profil</a>
             <a href="https://polskiemc.pl/regulamin">Regulamin</a>
             <a href="https://polskiemc.pl/rekrutacja">Rekrutacja</a>
         </div>
@@ -424,9 +414,9 @@
         <span class="glass-label">Tierlista</span>
     </a>
 
-    <a href="https://polskiemc.pl/tierlista/tiertest" class="glass-item">
+    <a href="profile.html" class="glass-item">
         <span class="glass-icon"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg></span>
-        <span class="glass-label">Tier test</span>
+        <span class="glass-label">Profil</span>
     </a>
 
     <a href="https://polskiemc.pl/regulamin" class="glass-item">
@@ -1018,11 +1008,7 @@ renderRanking();
 
     const accountMenu = document.getElementById("accountMenu");
     const accountMenuMain = document.getElementById("accountMenuMain");
-    const accountMenuSettings = document.getElementById("accountMenuSettings");
     const accountMenuPlayer = document.getElementById("accountMenuPlayer");
-    const accountSettingsPlayer = document.getElementById("accountSettingsPlayer");
-    const accountSettingsButton = document.getElementById("accountSettingsButton");
-    const accountSettingsBack = document.getElementById("accountSettingsBack");
     const logoutButton = document.getElementById("accountLogoutButton");
 
     if (!screen || !openButton || !form || !pinInput || !accountMenu || !logoutButton) return;
@@ -1069,7 +1055,6 @@ renderRanking();
         document.querySelector(".auth-alternative").hidden = loggedIn;
         sessionPlayer.textContent = loggedIn ? session.player.name : "—";
         accountMenuPlayer.textContent = loggedIn ? session.player.name : "—";
-        accountSettingsPlayer.textContent = loggedIn ? session.player.name : "—";
 
         openButton.classList.toggle("nav-login--logged-in", loggedIn);
         if (loggedIn) {
@@ -1149,7 +1134,6 @@ renderRanking();
         accountMenu.setAttribute("aria-hidden", "true");
         accountMenu.classList.remove("is-open");
         accountMenuMain.hidden = false;
-        accountMenuSettings.hidden = true;
         if (menuTrigger) menuTrigger.setAttribute("aria-expanded", "false");
         const trigger = menuTrigger;
         menuTrigger = null;
@@ -1178,7 +1162,6 @@ renderRanking();
         closeAccountMenu();
         menuTrigger = trigger;
         accountMenuMain.hidden = false;
-        accountMenuSettings.hidden = true;
         accountMenu.hidden = false;
         accountMenu.setAttribute("aria-hidden", "false");
         accountMenu.style.visibility = "hidden";
@@ -1237,28 +1220,17 @@ renderRanking();
     openButton.addEventListener("click", handleAccountTrigger);
     if (mobileAuthButton) mobileAuthButton.addEventListener("click", handleAccountTrigger);
     backButton.addEventListener("click", closeScreen);
-    if (continueButton) continueButton.addEventListener("click", closeScreen);
+    if (continueButton) continueButton.addEventListener("click", () => {
+        const requestedReturn = new URLSearchParams(location.search).get("return");
+        if (requestedReturn && requestedReturn.startsWith("/tierlista/") && !requestedReturn.startsWith("//")) {
+            location.assign(requestedReturn);
+            return;
+        }
+        closeScreen();
+    });
 
     screen.addEventListener("click", event => {
         if (event.target === screen) closeScreen();
-    });
-
-    accountSettingsButton.addEventListener("click", () => {
-        accountMenuMain.hidden = true;
-        accountMenuSettings.hidden = false;
-        accountMenu.style.visibility = "hidden";
-        positionAccountMenu(menuTrigger || openButton);
-        accountMenu.style.visibility = "visible";
-        accountSettingsBack.focus();
-    });
-
-    accountSettingsBack.addEventListener("click", () => {
-        accountMenuSettings.hidden = true;
-        accountMenuMain.hidden = false;
-        accountMenu.style.visibility = "hidden";
-        positionAccountMenu(menuTrigger || openButton);
-        accountMenu.style.visibility = "visible";
-        accountSettingsButton.focus();
     });
 
     document.addEventListener("pointerdown", event => {
@@ -1356,8 +1328,11 @@ renderRanking();
         }
     });
 
-    // Na starcie sprawdź, czy serwer ma już ważną sesję.
-    refreshSession();
+    // Na starcie sprawdź sesję. Parametr login=1 otwiera okno logowania z innych podstron.
+    refreshSession().then(() => {
+        const params = new URLSearchParams(location.search);
+        if (params.get("login") === "1") openScreen();
+    });
 })();
 </script>
 

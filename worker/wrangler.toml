@@ -10,6 +10,7 @@ custom_domain = true
 [vars]
 APP_ORIGINS = "https://polskiemc.pl,https://www.polskiemc.pl"
 COOKIE_DOMAIN = ".polskiemc.pl"
+DISCORD_REDIRECT_URI = "https://auth.polskiemc.pl/auth/discord/callback"
 
 [[d1_databases]]
 binding = "DB"

@@ -1,11 +1,16 @@
-# Cloudflare Worker
+# Worker: POLSKIEMC Tier Auth
 
-Entrypoint: `src/index.js`  
-Config: `wrangler.toml`  
-D1 schema: `migrations/0001_initial.sql`
+Root directory in Cloudflare Workers Builds: `worker`.
 
-Required encrypted Worker secrets: `PLUGIN_API_KEY`, `PIN_PEPPER`, `SESSION_PEPPER`, `RATE_LIMIT_PEPPER`.
+Deploy command: `npm run deploy`.
 
-Required D1 binding: `DB` → database `polskiemc-auth`.
+The D1 binding is `DB`. Keep the existing PIN/session tables from migration 0001 and run migration 0002 once in the remote D1 console before deploying this version.
 
-The Worker uses an exact origin allowlist from `APP_ORIGINS` and cookie domain from `COOKIE_DOMAIN`.
+Required Worker secrets/variables:
+- `PLUGIN_API_KEY` (Secret)
+- `PIN_PEPPER` (Secret)
+- `SESSION_PEPPER` (Secret)
+- `RATE_LIMIT_PEPPER` (Secret)
+- `DISCORD_CLIENT_ID` (Variable, after creating the Discord app)
+- `DISCORD_CLIENT_SECRET` (Secret, after creating the Discord app)
+- `DISCORD_REDIRECT_URI` (Variable; already set in `wrangler.toml`)

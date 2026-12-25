@@ -1,0 +1,145 @@
+(() => {
+  "use strict";
+  const API = "https://auth.polskiemc.pl";
+  const locked = document.getElementById("settingsLocked");
+  const content = document.getElementById("settingsContent");
+  const loginLink = document.getElementById("settingsLoginLink");
+  const name = document.getElementById("settingsMinecraftName");
+  const bioInput = document.getElementById("profileBio");
+  const counter = document.getElementById("bioCounter");
+  const saveButton = document.getElementById("saveBioButton");
+  const bioFeedback = document.getElementById("bioFeedback");
+  const discordName = document.getElementById("discordName");
+  const discordDescription = document.getElementById("discordDescription");
+  const discordConnect = document.getElementById("discordConnectButton");
+  const discordDisconnect = document.getElementById("discordDisconnectButton");
+  const discordFeedback = document.getElementById("discordFeedback");
+  const discordState = document.getElementById("discordState");
+
+  function feedback(node, text, kind = "") {
+    node.textContent = text;
+    node.className = "settings-feedback" + (kind ? ` ${kind}` : "");
+  }
+
+  function updateCounter() {
+    const chars = Array.from(bioInput.value);
+    if (chars.length > 50) bioInput.value = chars.slice(0, 50).join("");
+    const length = Array.from(bioInput.value).length;
+    counter.textContent = String(length);
+    counter.style.color = length > 50 ? "#ff8298" : "";
+    saveButton.disabled = length > 50;
+  }
+
+  async function request(url, options = {}) {
+    const response = await fetch(url, {
+      method: options.method || "GET",
+      credentials: "include",
+      cache: "no-store",
+      headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}) },
+      ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.error || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function renderDiscord(profile) {
+    const discord = profile.discord || { connected: false };
+    discordConnect.hidden = true;
+    discordDisconnect.hidden = true;
+    const avatar = discordState.querySelector(".discord-avatar");
+    avatar.textContent = "";
+    avatar.style.backgroundImage = "";
+    if (discord.connected) {
+      discordName.textContent = discord.username || "Połączone konto Discord";
+      discordDescription.textContent = "Konto Discord jest przypisane do tego profilu Minecraft.";
+      if (discord.avatarUrl) {
+        avatar.style.backgroundImage = `url("${discord.avatarUrl}")`;
+        avatar.style.backgroundSize = "cover";
+        avatar.style.backgroundPosition = "center";
+      }
+      discordDisconnect.hidden = false;
+    } else {
+      discordName.textContent = "Discord niepołączony";
+      discordDescription.textContent = profile.discordReady
+        ? "Połącz konto, aby przygotować dodatkową metodę logowania."
+        : "Połączenie Discord wymaga konfiguracji aplikacji OAuth w Cloudflare.";
+      discordConnect.hidden = !profile.discordReady;
+      if (!profile.discordReady) feedback(discordFeedback, "Administrator musi dodać DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET i DISCORD_REDIRECT_URI w Workerze.");
+    }
+  }
+
+  async function load() {
+    try {
+      const profile = await request(`${API}/auth/profile`);
+      locked.classList.remove("is-visible");
+      content.classList.remove("is-hidden");
+      name.textContent = profile.player?.name || "—";
+      bioInput.value = profile.bio || "";
+      updateCounter();
+      renderDiscord(profile);
+      const status = new URLSearchParams(location.search).get("discord");
+      const messages = {
+        linked: ["Konto Discord zostało połączone.", "success"],
+        already_linked: ["To konto Discord jest już przypisane do innego profilu Minecraft.", "error"],
+        unlink_first: ["Najpierw odłącz obecne konto Discord.", "error"],
+        cancelled: ["Łączenie konta Discord zostało anulowane.", "error"],
+        invalid_state: ["Nie udało się potwierdzić żądania Discord. Spróbuj ponownie.", "error"],
+        not_configured: ["Logowanie Discord nie jest jeszcze skonfigurowane w Cloudflare.", "error"],
+        token_error: ["Discord nie zaakceptował wymiany kodu OAuth.", "error"],
+        profile_error: ["Nie udało się pobrać profilu Discord.", "error"],
+        error: ["Nie udało się połączyć konta Discord.", "error"],
+      };
+      if (status && messages[status]) feedback(discordFeedback, messages[status][0], messages[status][1]);
+    } catch (error) {
+      if (error.status === 401) {
+        locked.classList.add("is-visible");
+        content.classList.add("is-hidden");
+        return;
+      }
+      locked.classList.add("is-visible");
+      content.classList.add("is-hidden");
+      locked.querySelector("strong").textContent = "Nie udało się pobrać ustawień";
+      locked.querySelector("p").textContent = "Sprawdź, czy API Cloudflare i migracja profili są wdrożone.";
+      loginLink.hidden = true;
+    }
+  }
+
+  bioInput.addEventListener("input", updateCounter);
+  saveButton.addEventListener("click", async () => {
+    updateCounter();
+    if (Array.from(bioInput.value).length > 50) return;
+    saveButton.disabled = true;
+    feedback(bioFeedback, "Zapisywanie…");
+    try {
+      const result = await request(`${API}/auth/profile/bio`, { method: "POST", body: { bio: bioInput.value } });
+      bioInput.value = result.bio || "";
+      updateCounter();
+      feedback(bioFeedback, "Biografia została zapisana.", "success");
+    } catch (error) {
+      feedback(bioFeedback, error.status === 401 ? "Sesja wygasła. Zaloguj się ponownie." : "Nie udało się zapisać biografii.", "error");
+    } finally {
+      updateCounter();
+    }
+  });
+
+  discordDisconnect.addEventListener("click", async () => {
+    discordDisconnect.disabled = true;
+    feedback(discordFeedback, "Odłączanie Discord…");
+    try {
+      await request(`${API}/auth/discord/unlink`, { method: "POST", body: {} });
+      feedback(discordFeedback, "Konto Discord zostało odłączone.", "success");
+      await load();
+    } catch {
+      feedback(discordFeedback, "Nie udało się odłączyć konta Discord.", "error");
+    } finally {
+      discordDisconnect.disabled = false;
+    }
+  });
+
+  load();
+})();
