@@ -1,0 +1,9 @@
+# Endpoint backendu. Musi działać po HTTPS.
+api-url: "https://auth.polskiemc.pl/minecraft/pin/issue"
+
+# Wklej TĘ SAMĄ wartość, którą dodasz jako sekret PLUGIN_API_KEY w Cloudflare Worker.
+# Nie udostępniaj tego klucza graczom ani nie wysyłaj go do strony WWW.
+plugin-api-key: "WPROWADZ_TUTAJ_PLUGIN_API_KEY"
+
+# Lokalna ochrona przed spamowaniem komendy. Backend ma dodatkowy limit.
+cooldown-seconds: 15

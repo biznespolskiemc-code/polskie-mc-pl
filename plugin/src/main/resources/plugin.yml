@@ -1,0 +1,15 @@
+name: POLSKIEMC-TierAuth
+version: 1.0.0
+main: pl.polskiemc.tierauth.TierAuthPlugin
+api-version: '26.2'
+author: POLSKIEMC.PL
+description: Bezpieczne logowanie do tierlisty przez jednorazowy PIN z gry.
+commands:
+  tiertest:
+    description: Wyświetla prywatny PIN do logowania na tierliście.
+    usage: /tiertest
+    permission: polskiemc.tierauth.use
+permissions:
+  polskiemc.tierauth.use:
+    description: Pozwala wygenerować PIN do logowania.
+    default: true
