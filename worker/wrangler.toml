@@ -14,5 +14,5 @@ COOKIE_DOMAIN = ".polskiemc.pl"
 [[d1_databases]]
 binding = "DB"
 database_name = "polskiemc-auth"
-database_id = "WSTAW_ID_BAZY_D1"
+database_id = "630da648-848f-427a-b9c6-05a23f495ec3"
 migrations_dir = "migrations"
