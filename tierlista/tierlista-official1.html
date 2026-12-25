@@ -970,6 +970,7 @@ renderRanking();
 
     const screen = document.getElementById("authScreen");
     const openButton = document.getElementById("authOpenButton");
+    const mobileAuthButton = document.querySelector(".glass-auth-trigger");
     const backButton = document.getElementById("authBackButton");
     const form = document.getElementById("pinLoginForm");
     const pinInput = document.getElementById("pinInput");
@@ -1007,12 +1008,14 @@ renderRanking();
         document.querySelector(".auth-alternative").hidden = loggedIn;
         sessionPlayer.textContent = loggedIn ? session.player.name : "—";
 
-        if (loggedIn) {
-            openButton.textContent = "KONTO: " + session.player.name;
-            openButton.setAttribute("aria-label", "Zalogowano jako " + session.player.name + ". Otwórz konto.");
-        } else {
-            openButton.textContent = "ZALOGUJ SIĘ";
-            openButton.setAttribute("aria-label", "Zaloguj się");
+        openButton.textContent = loggedIn ? "KONTO: " + session.player.name : "ZALOGUJ SIĘ";
+        openButton.setAttribute("aria-label", loggedIn
+            ? "Zalogowano jako " + session.player.name + ". Otwórz konto."
+            : "Zaloguj się");
+        if (mobileAuthButton) {
+            mobileAuthButton.setAttribute("aria-label", loggedIn
+                ? "Zalogowano jako " + session.player.name + ". Otwórz konto."
+                : "Zaloguj się");
         }
     }
 
@@ -1087,6 +1090,7 @@ renderRanking();
         }
     }
 
+    // Mobile glass navigation routes its Konto tab through this same button.
     openButton.addEventListener("click", event => {
         event.preventDefault();
         openScreen();
