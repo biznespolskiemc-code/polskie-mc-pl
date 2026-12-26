@@ -30,17 +30,27 @@
   }
 
   async function request(url, options = {}) {
-    const response = await fetch(url, {
-      method: options.method || "GET",
-      credentials: "include",
-      cache: "no-store",
-      headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}) },
-      ...(options.body ? { body: JSON.stringify(options.body) } : {}),
-    });
+    let response;
+    try {
+      response = await fetch(url, {
+        method: options.method || "GET",
+        mode: "cors",
+        credentials: "include",
+        cache: "no-store",
+        headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}) },
+        ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+      });
+    } catch (cause) {
+      const error = new Error("network_or_cors_error");
+      error.cause = cause;
+      error.kind = "network";
+      throw error;
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error(data.error || `HTTP ${response.status}`);
       error.status = response.status;
+      error.code = data.error || "http_error";
       throw error;
     }
     return data;
@@ -108,7 +118,20 @@
       locked.classList.add("is-visible");
       content.classList.add("is-hidden");
       locked.querySelector("strong").textContent = "Nie udało się pobrać ustawień";
-      locked.querySelector("p").textContent = "Sprawdź, czy API Cloudflare i migracja profili są wdrożone.";
+      const detail = locked.querySelector("p");
+      if (error.status === 403 || error.code === "origin_not_allowed") {
+        detail.textContent = `Cloudflare odrzucił domenę ${location.origin}. Sprawdź APP_ORIGINS w Workerze.`;
+      } else if (error.status === 503 || error.code === "service_unavailable") {
+        detail.textContent = "Worker zwrócił HTTP 503. Sprawdź dziennik błędów Workera i zapytania do D1.";
+      } else if (error.status === 404) {
+        detail.textContent = "API zwróciło HTTP 404. Sprawdź adres auth.polskiemc.pl i wdrożenie Workera.";
+      } else if (error.kind === "network") {
+        detail.textContent = `Telefon nie może odczytać odpowiedzi z API (błąd sieci lub CORS). Domena strony: ${location.origin}.`;
+      } else if (error.status) {
+        detail.textContent = `API zwróciło HTTP ${error.status} (${error.code || "unknown_error"}).`;
+      } else {
+        detail.textContent = `Nieoczekiwany błąd odpowiedzi API (${error.message || "unknown_error"}). Domena strony: ${location.origin}.`;
+      }
       loginLink.hidden = true;
     }
   }
