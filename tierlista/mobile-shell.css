@@ -58,7 +58,7 @@
     transition: transform .2s ease, background .2s ease;
   }
   .mobile-discord-link:hover { transform: translateY(-1px); background: rgba(38,38,44,.9); }
-  .mobile-discord-link img { display: block; width: 29px; height: 29px; object-fit: contain; }
+  .mobile-discord-link img { display: block; width: 35px; height: 35px; object-fit: contain; }
 
   .mobile-bottom-glow {
     position: fixed;
