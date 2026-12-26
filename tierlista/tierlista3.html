@@ -165,86 +165,52 @@
 .glass-account-avatar { display:block; width:22px; height:22px; border-radius:6px; object-fit:cover; image-rendering:pixelated; }
 
 </style>
+
+<style id="coming-soon-page-css">
+.coming-soon {
+    min-height: min(68vh, 680px);
+    display: grid;
+    place-items: center;
+    padding: 90px 22px;
+    text-align: center;
+}
+.coming-soon-card {
+    width: min(100%, 620px);
+    padding: clamp(30px, 6vw, 58px);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 26px;
+    background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+    box-shadow: 0 24px 80px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.coming-soon-icon {
+    width: 58px; height: 58px; margin: 0 auto 22px;
+    display: grid; place-items: center;
+    border-radius: 18px;
+    color: #ef527c;
+    background: rgba(214,24,65,.12);
+    border: 1px solid rgba(214,24,65,.24);
+}
+.coming-soon-icon svg {
+    width: 29px; height: 29px; fill: none; stroke: currentColor;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.coming-soon-eyebrow {
+    color: #d61841; font: 800 10px/1.4 Montserrat,sans-serif;
+    letter-spacing: 2px;
+}
+.coming-soon h1 {
+    margin: 13px 0 12px; color: #fff;
+    font: 800 clamp(25px, 5vw, 38px)/1.15 Montserrat,sans-serif;
+}
+.coming-soon p {
+    margin: 0; color: rgba(255,255,255,.58);
+    font: 500 14px/1.8 Montserrat,sans-serif;
+}
+</style>
+
 </head>
 
 <body>
-
-<!-- EKRAN LOGOWANIA — celowo poza nawigacją i układem strony -->
-<main class="auth-screen" id="authScreen" hidden aria-hidden="true">
-    <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
-        <button class="auth-back" id="authBackButton" type="button" aria-label="Wróć do tierlisty">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6M9 12h11"/></svg>
-            <span>WRÓĆ DO TIERLISTY</span>
-        </button>
-
-        <a class="auth-logo" href="https://polskiemc.pl/tierlista/tierlista" aria-label="POLSKIEMC.PL Tierlista">
-            <img src="../images/pl-tier.png" alt="POLSKIEMC.PL Tierlista">
-        </a>
-
-        <div class="auth-shield" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.8-2.8 8-7 10-4.2-2-7-5.2-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-
-        <p class="auth-eyebrow">BEZPIECZNY DOSTĘP</p>
-        <h1 id="authTitle">Zaloguj się</h1>
-        <p class="auth-description" id="authDescription">Wygeneruj jednorazowy kod w grze komendą <code>/tiertest</code>, a następnie wpisz go poniżej.</p>
-
-        <div class="auth-session-panel" id="authSessionPanel" hidden>
-            <div class="auth-session-icon" aria-hidden="true">✓</div>
-            <h2>Jesteś zalogowany</h2>
-            <p>Zalogowano jako <strong id="authSessionPlayer">—</strong>.</p>
-            <button type="button" class="auth-submit auth-continue" id="authContinueButton">
-                <span>KONTYNUUJ</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-        </div>
-
-        <form class="auth-form" id="pinLoginForm" autocomplete="on">
-            <label for="pinInput">JEDNORAZOWY PIN Z GRY</label>
-            <div class="auth-input-wrap">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
-                <input id="pinInput" name="pin" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" minlength="8" maxlength="8" placeholder="••••••••" aria-describedby="pinHelp" required>
-            </div>
-            <p class="auth-help" id="pinHelp">Kod ma 8 cyfr i jest jednorazowy. Nie udostępniaj go innym osobom.</p>
-            <button class="auth-submit" id="pinSubmitButton" type="submit">
-                <span class="auth-submit-label">ZALOGUJ SIĘ</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-        </form>
-
-        <div class="auth-divider"><span>INNA METODA</span></div>
-        <button class="auth-alternative" type="button" disabled aria-disabled="true">
-            <span class="auth-alternative-main">Nick i hasło do NavAuth</span>
-            <span class="auth-coming-soon">WKRÓTCE</span>
-        </button>
-
-        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
-        <p class="auth-footnote">Po zalogowaniu sesja zostanie zapamiętana na tym urządzeniu. PIN nie jest zapisywany w przeglądarce.</p>
-    </section>
-</main>
-
-<!-- MENU KONTA — Tier Test znajduje się nad Ustawieniami -->
-<div class="account-menu" id="accountMenu" role="menu" aria-label="Menu konta" aria-hidden="true" hidden>
-    <div class="account-menu-main" id="accountMenuMain">
-        <div class="account-menu-user">
-            <span class="account-menu-eyebrow">ZALOGOWANO JAKO</span>
-            <strong id="accountMenuPlayer">—</strong>
-        </div>
-        <a href="https://polskiemc.pl/tierlista/tiertest" class="account-menu-item" role="menuitem">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 17.5-11-11V3h3l11 11"/><path d="m13 19 6-6m-3 3 4 4m-1-8 2-2"/></svg>
-            <span>Tier Test</span>
-        </a>
-        <a href="ustawienia.html" class="account-menu-item" id="accountSettingsButton" role="menuitem">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.4 2.4-1.4-.6a7.6 7.6 0 0 1-1.4.8l-.3 1.5h-2.8l-.3-1.5a7.6 7.6 0 0 1-1.4-.8l-1.4.6-1.4-2.4 1.1-.9a7.4 7.4 0 0 1 0-1.6l-1.1-.9 1.4-2.4 1.4.6a7.6 7.6 0 0 1 1.4-.8l.3-1.5h2.8l.3 1.5a7.6 7.6 0 0 1 1.4.8l1.4-.6 1.4 2.4-1.1.9a7.4 7.4 0 0 1 0 1.6Z"/></svg>
-            <span>Ustawienia</span>
-        </a>
-        <div class="account-menu-divider"></div>
-        <button type="button" class="account-menu-item account-menu-logout" id="accountLogoutButton" role="menuitem">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
-            <span>Wyloguj się</span>
-        </button>
-    </div>
-</div>
 
 
 <!-- NAWIGACJA GÓRNA — PC -->
@@ -274,115 +240,17 @@
 </nav>
 
 
-<!-- HERO -->
-<header class="tier-hero">
-
-    <div class="tier-hero-glow"></div>
-
-    <div class="tier-hero-content">
-
-        <h1><span>TIER</span>LISTA</h1>
-
-        <p>
-            Sprawdź najlepszych graczy i ich poziom umiejętności
-            w poszczególnych trybach PvP.
-        </p>
-
+<!-- INFORMACJA O DOSTĘPNOŚCI -->
+<main class="coming-soon" aria-labelledby="comingSoonTitle">
+    <div class="coming-soon-card">
+        <span class="coming-soon-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v10M12 17.5v.5"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+        <span class="coming-soon-eyebrow">POLSKIEMC.PL</span>
+        <h1 id="comingSoonTitle">Trwają prace techniczne</h1>
+        <p>Ta sekcja jest obecnie w przygotowaniu. Wróć tutaj później!</p>
     </div>
-
-</header>
-
-
-<!-- RANKING -->
-<main class="tier-section">
-
-    <div class="tier-panel scroll-animation">
-
-        <div class="tier-panel-header">
-            <div>
-                <h2 id="rankingTitle">OGÓLNE</h2>
-                <p id="rankingDescription">Łączna liczba punktów ze wszystkich trybów.</p>
-            </div>
-        </div>
-
-        <!-- KATEGORIE -->
-        <div class="category-wrapper">
-
-            <div class="category-heading">
-                <span>KATEGORIE</span>
-                <span>WYBIERZ TRYB</span>
-            </div>
-
-            <div class="category-buttons" id="categoryButtons">
-                <button type="button" class="category-btn active" aria-pressed="true" data-category="main" style="--c:#fbbf24"><svg class="category-svg" data-icon="main" viewBox="0 0 24 24" aria-hidden="true"></svg><span>OGÓLNE</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="mace" style="--c:#fb923c"><svg class="category-svg" data-icon="mace" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Mace</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="breach-swap" style="--c:#38bdf8"><svg class="category-svg" data-icon="breach-swap" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Breach Swap</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="rocket-mace" style="--c:#f87171"><svg class="category-svg" data-icon="rocket-mace" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Rocket Mace</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="spear-mace" style="--c:#a3e635"><svg class="category-svg" data-icon="spear-mace" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Spear Mace</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="sword" style="--c:#94a3b8"><svg class="category-svg" data-icon="sword" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Sword</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="axe" style="--c:#f59e0b"><svg class="category-svg" data-icon="axe" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Axe</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="uhc" style="--c:#facc15"><svg class="category-svg" data-icon="uhc" viewBox="0 0 24 24" aria-hidden="true"></svg><span>UHC</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="pot" style="--c:#a78bfa"><svg class="category-svg" data-icon="pot" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Pot</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="crystal" style="--c:#e879f9"><svg class="category-svg" data-icon="crystal" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Crystal</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="minecart" style="--c:#9ca3af"><svg class="category-svg" data-icon="minecart" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Minecart</span></button>
-                <button type="button" class="category-btn" aria-pressed="false" data-category="diamond-smp" style="--c:#22d3ee"><svg class="category-svg" data-icon="diamond-smp" viewBox="0 0 24 24" aria-hidden="true"></svg><span>Diamond SMP</span></button>
-            </div>
-
-        </div>
-
-        <!-- WYSZUKIWANIE -->
-        <div class="tier-toolbar">
-
-            <div class="search-box">
-                <span class="search-icon">⌕</span>
-                <input type="text" id="playerSearch" placeholder="Wyszukaj gracza..." autocomplete="off">
-            </div>
-        </div>
-
-        <!-- TABELA -->
-        <div class="tier-table-wrapper">
-
-            <table class="tier-table">
-                <thead>
-                    <tr>
-                        <th class="position-column">MIEJSCE</th>
-                        <th>GRACZ</th>
-                        <th>PUNKTY</th>
-                        <th id="tierColumnHeading">AKTYWNE TRYBY</th>
-                    </tr>
-                </thead>
-                <tbody id="rankingBody"></tbody>
-            </table>
-
-            <div class="no-players" id="noPlayers" hidden>
-                <span>⌕</span>
-                <h3>Nie znaleziono graczy</h3>
-                <p>Spróbuj zmienić wyszukiwaną frazę.</p>
-            </div>
-
-        </div>
-
-        <!-- PAGINACJA -->
-        <div class="tier-pagination" id="pagination">
-            <button id="previousPage" class="page-arrow" aria-label="Poprzednia strona">‹</button>
-            <div class="page-numbers" id="pageNumbers"></div>
-            <button id="nextPage" class="page-arrow" aria-label="Następna strona">›</button>
-            <span class="page-info" id="pageInfo">Strona 1 z 1</span>
-        </div>
-
-        <!-- INFORMACJE -->
-        <div class="tier-disclaimer">
-            <span class="disclaimer-icon">ⓘ</span>
-            <p>
-                Punkty przyznawane są na podstawie osiągniętego tieru.
-                Ranking GŁÓWNY sumuje punkty ze wszystkich kategorii.
-            </p>
-        </div>
-
-    </div>
-
 </main>
-
 
 <!-- FOOTER -->
 <footer>
@@ -432,363 +300,6 @@
 
 <script>
 
-/* ===== NOWOCZESNE IKONY SVG KATEGORII ===== */
-const CATEGORY_ICONS = {
-    main: `<path d="M8 4h8v3a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a4 4 0 0 0 4 4M16 6h3v1a4 4 0 0 1-4 4M12 11v5M8 20h8M10 16h4"/>`,
-    mace: `<path d="m8 4 8 8M6 3l3-1 4 4-1 3-3 1-4-4 1-3Z"/><path d="m13 11 7 7M17 15l-3 3"/>`,
-    "breach-swap": `<path d="M4 8h13l-3-3M20 16H7l3 3"/><path d="M17 5l3 3-3 3M7 13l-3 3 3 3"/>`,
-    "rocket-mace": `<path d="M12 3c3 2 5 5 5 9l-5 5-5-5c0-4 2-7 5-9Z"/><path d="m9 17-2 4 5-2 5 2-2-4M12 7v4M10 9h4"/>`,
-    "spear-mace": `<path d="m12 2 5 7-5 4-5-4 5-7Z"/><path d="M12 13v9M9 18h6"/>`,
-    sword: `<path d="m5 19 2-5L17 4l3-1-1 3L8 17l-3 2Z"/><path d="m6 13 5 5M4 20l3-3"/>`,
-    axe: `<path d="M12 3v18M12 5c3-2 7-1 9 2-1 4-4 6-9 5M12 5C9 3 5 4 3 7c1 4 4 6 9 5"/>`,
-    uhc: `<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>`,
-    pot: `<path d="M9 3h6M10 3v4l-4 4v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7l-4-4V3"/><path d="M7 12h10M10 15h.01M14 17h.01"/>`,
-    crystal: `<path d="m12 2 8 8-8 12L4 10l8-8Z"/><path d="m4 10 16 0M12 2v20M8 10l4 12 4-12"/>`,
-    minecart: `<path d="M4 7h16l-2 10H6L4 7Z"/><path d="M8 17v2M16 17v2M8 21h.01M16 21h.01M8 4h8"/>`,
-    "diamond-smp": `<path d="m12 2 8 7-8 13L4 9l8-7Z"/><path d="M4 9h16M8 9l4 13 4-13M8 4l4 5 4-5"/>`
-};
-
-document.querySelectorAll("[data-icon]").forEach(svg => {
-    const icon = CATEGORY_ICONS[svg.dataset.icon];
-    if (icon) {
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("fill", "none");
-        svg.setAttribute("stroke", "currentColor");
-        svg.setAttribute("stroke-width", "1.8");
-        svg.setAttribute("stroke-linecap", "round");
-        svg.setAttribute("stroke-linejoin", "round");
-        svg.innerHTML = icon;
-    }
-});
-
-/* =====================================================
-   POLSKIEMC.PL — TIERLISTA
-===================================================== */
-
-const categories = [
-    { id: "mace", name: "Mace" },
-    { id: "breach-swap", name: "Breach Swap" },
-    { id: "rocket-mace", name: "Rocket Mace" },
-    { id: "spear-mace", name: "Spear Mace" },
-    { id: "sword", name: "Sword" },
-    { id: "axe", name: "Axe" },
-    { id: "uhc", name: "UHC" },
-    { id: "pot", name: "Pot" },
-    { id: "crystal", name: "Crystal" },
-    { id: "minecart", name: "Minecart" },
-    { id: "diamond-smp", name: "Diamond SMP" }
-];
-
-const tiers = [
-    { name: "LT6", points: 1 },
-    { name: "HT6", points: 2 },
-    { name: "LT5", points: 3 },
-    { name: "HT5", points: 4 },
-    { name: "LT4", points: 5 },
-    { name: "HT4", points: 6 },
-    { name: "LT3", points: 7 },
-    { name: "HT3", points: 8 },
-    { name: "LT2", points: 9 },
-    { name: "HT2", points: 10 },
-    { name: "LT1", points: 11 },
-    { name: "HT1", points: 12 }
-];
-
-const playersPerPage = 20;
-
-let selectedCategory = "main";
-let currentPage = 1;
-
-const rankingBody = document.getElementById("rankingBody");
-const playerSearch = document.getElementById("playerSearch");
-const rankingTitle = document.getElementById("rankingTitle");
-const rankingDescription = document.getElementById("rankingDescription");
-const tierColumnHeading = document.getElementById("tierColumnHeading");
-const noPlayers = document.getElementById("noPlayers");
-const previousPage = document.getElementById("previousPage");
-const nextPage = document.getElementById("nextPage");
-const pageNumbers = document.getElementById("pageNumbers");
-const pageInfo = document.getElementById("pageInfo");
-
-/* =====================================================
-   PRZYKŁADOWE DANE
-   Podmień później na prawdziwe dane z API / bazy.
-===================================================== */
-
-const exampleNames = [
-    "P0lak", "Notch", "Dream", "Technoblade", "Fruitberries",
-    "Sapnap", "ClownPierce", "Purpled", "Astel", "Rekrap2",
-    "Krytyczny", "EnderMan", "PvP_Master", "xNinja", "Koxu",
-    "Steve", "Alex", "Herobrine", "Shadow", "Blaze",
-    "Dragon", "Frost", "Legend", "Warrior", "Hunter",
-    "PolskiGracz", "MistrzPvP", "Netherite", "CrystalKing",
-    "MaceGod", "SwordMain", "AxePlayer", "Void", "Storm",
-    "Darkness", "Lightning", "Phantom", "Gladiator",
-    "Destroyer", "Champion", "Titan", "Reaper", "Vortex",
-    "Inferno", "Sniper", "Ravager", "Warden", "Wither",
-    "EnderKing", "PvPPro"
-];
-
-function randomTier() {
-    if (Math.random() < 0.28) return null;
-    return tiers[Math.floor(Math.random() * tiers.length)].name;
-}
-
-function createExamplePlayers() {
-    const list = [];
-
-    for (let i = 0; i < 100; i++) {
-        const categoriesData = {};
-        categories.forEach(category => {
-            categoriesData[category.id] = randomTier();
-        });
-
-        list.push({
-            name: exampleNames[i % exampleNames.length] + (i >= exampleNames.length ? i : ""),
-            categories: categoriesData
-        });
-    }
-
-    return list;
-}
-
-const players = createExamplePlayers();
-
-/* =====================================================
-   SYSTEM PUNKTÓW
-===================================================== */
-
-function getTierData(tierName) {
-    if (!tierName) return null;
-    return tiers.find(tier => tier.name === tierName) || null;
-}
-
-function getPlayerPoints(player) {
-    return categories.reduce((total, category) => {
-        const tier = getTierData(player.categories[category.id]);
-        return total + (tier ? tier.points : 0);
-    }, 0);
-}
-
-function getActiveCategories(player) {
-    return categories.filter(category => Boolean(getTierData(player.categories[category.id]))).length;
-}
-
-function getCategoryPoints(player, categoryId) {
-    const tier = getTierData(player.categories[categoryId]);
-    return tier ? tier.points : 0;
-}
-
-function getTierClass(tierName) {
-    return tierName ? "tier-" + tierName.toLowerCase() : "";
-}
-
-/* =====================================================
-   WYBÓR KATEGORII
-===================================================== */
-
-function selectCategory(categoryId) {
-    selectedCategory = categoryId;
-    currentPage = 1;
-
-    playerSearch.value = "";
-
-    document.querySelectorAll(".category-btn").forEach(button => {
-        const isActive = button.dataset.category === categoryId;
-        button.classList.toggle("active", isActive);
-        button.setAttribute("aria-pressed", String(isActive));
-    });
-
-    if (categoryId === "main") {
-        rankingTitle.textContent = "OGÓLNE";
-        rankingDescription.textContent = "Łączna liczba punktów ze wszystkich trybów.";
-        tierColumnHeading.textContent = "AKTYWNE TRYBY";
-    } else {
-        const category = categories.find(item => item.id === categoryId);
-        rankingTitle.textContent = category.name;
-        rankingDescription.textContent = "Ranking graczy w kategorii " + category.name + ".";
-        tierColumnHeading.textContent = "TIER";
-    }
-
-    renderRanking();
-}
-
-document.querySelectorAll(".category-btn").forEach(button => {
-    button.addEventListener("click", () => selectCategory(button.dataset.category));
-});
-
-/* =====================================================
-   FILTROWANIE
-===================================================== */
-
-function getVisiblePlayers() {
-    const search = playerSearch.value.trim().toLowerCase();
-
-    const result = players.filter(player => {
-        const matchesSearch = player.name.toLowerCase().includes(search);
-
-        if (selectedCategory === "main") return matchesSearch;
-
-        return matchesSearch && Boolean(getTierData(player.categories[selectedCategory]));
-    });
-
-    result.sort((a, b) => {
-        const pointsA = selectedCategory === "main" ? getPlayerPoints(a) : getCategoryPoints(a, selectedCategory);
-        const pointsB = selectedCategory === "main" ? getPlayerPoints(b) : getCategoryPoints(b, selectedCategory);
-
-        if (pointsA !== pointsB) return pointsB - pointsA;
-
-        return a.name.localeCompare(b.name);
-    });
-
-    return result;
-}
-
-/* =====================================================
-   WYŚWIETLANIE TABELI
-===================================================== */
-
-function escapeHTML(value) {
-    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
-    return String(value).replace(/[&<>"']/g, character => entities[character]);
-}
-
-function createTierBadge(tierName) {
-    if (!tierName) return '<span class="no-tier">BRAK</span>';
-    return `<span class="tier-badge ${getTierClass(tierName)}">${tierName}</span>`;
-}
-
-function createPlayerRow(player, position) {
-    const points = selectedCategory === "main"
-        ? getPlayerPoints(player)
-        : getCategoryPoints(player, selectedCategory);
-
-    const lastColumn = selectedCategory === "main"
-        ? `<span class="active-categories">${getActiveCategories(player)}<span>/ ${categories.length}</span></span>`
-        : createTierBadge(player.categories[selectedCategory]);
-
-    let positionClass = "";
-    if (position === 1) positionClass = "rank-first";
-    if (position === 2) positionClass = "rank-second";
-    if (position === 3) positionClass = "rank-third";
-
-    const avatarUrl = "https://mc-heads.net/avatar/" + encodeURIComponent(player.name) + "/48";
-
-    return `
-        <tr>
-            <td class="position-cell"><span class="rank-number ${positionClass}">${position}</span></td>
-            <td>
-                <div class="player-cell">
-                    <img src="${avatarUrl}" alt="" class="player-avatar" loading="lazy" onerror="this.style.visibility='hidden'">
-                    <span class="player-name">${escapeHTML(player.name)}</span>
-                </div>
-            </td>
-            <td><span class="player-points">${points}<small>PKT</small></span></td>
-            <td>${lastColumn}</td>
-        </tr>
-    `;
-}
-
-/* =====================================================
-   PAGINACJA
-===================================================== */
-
-function renderPagination(totalPages) {
-    pageNumbers.innerHTML = "";
-
-    previousPage.disabled = currentPage <= 1;
-    nextPage.disabled = currentPage >= totalPages;
-
-    for (let page = 1; page <= totalPages; page++) {
-        const button = document.createElement("button");
-        button.className = "page-number";
-        button.textContent = page;
-        if (page === currentPage) button.classList.add("active");
-
-        button.addEventListener("click", () => {
-            currentPage = page;
-            renderRanking();
-        });
-
-        pageNumbers.appendChild(button);
-    }
-
-    pageInfo.textContent = `Strona ${currentPage} z ${totalPages}`;
-}
-
-previousPage.addEventListener("click", () => {
-    if (currentPage > 1) {
-        currentPage--;
-        renderRanking();
-    }
-});
-
-nextPage.addEventListener("click", () => {
-    const totalPages = Math.max(1, Math.ceil(getVisiblePlayers().length / playersPerPage));
-
-    if (currentPage < totalPages) {
-        currentPage++;
-        renderRanking();
-    }
-});
-
-/* =====================================================
-   GŁÓWNE RENDEROWANIE
-===================================================== */
-
-function renderRanking() {
-    const visiblePlayers = getVisiblePlayers();
-    const totalPages = Math.max(1, Math.ceil(visiblePlayers.length / playersPerPage));
-
-    if (currentPage > totalPages) currentPage = totalPages;
-
-    const start = (currentPage - 1) * playersPerPage;
-    const pagePlayers = visiblePlayers.slice(start, start + playersPerPage);
-
-    rankingBody.innerHTML = pagePlayers
-        .map((player, index) => createPlayerRow(player, start + index + 1))
-        .join("");
-
-    noPlayers.hidden = visiblePlayers.length !== 0;
-
-    document.querySelector(".tier-table").style.display = visiblePlayers.length === 0 ? "none" : "table";
-    document.getElementById("pagination").style.display = visiblePlayers.length === 0 ? "none" : "flex";
-
-    renderPagination(totalPages);
-}
-
-playerSearch.addEventListener("input", () => {
-    currentPage = 1;
-    renderRanking();
-});
-
-/* =====================================================
-   ANIMACJA POJAWIANIA PANELU
-===================================================== */
-
-const animatedElements = document.querySelectorAll(".scroll-animation");
-
-if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.05 });
-
-    animatedElements.forEach(el => observer.observe(el));
-} else {
-    animatedElements.forEach(el => el.classList.add("visible"));
-}
-
-/* START */
-renderRanking();
-
-</script>
-
-<script>
 /* =====================================================
    LIQUID GLASS NAV — fizyka sprężyny
 ===================================================== */
